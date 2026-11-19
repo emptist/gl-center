@@ -107,8 +107,10 @@ glibe `binance/kline.gleam:56-69` 的裁决 *"provider 直接提供的周期照�
    one per tick"*）。
 2. **不要整窗重放**：某实现每 5s 拉回最近 200 根全部 emit，而 gate 的 `dealt_with_last`
    只比对列表 head 一根 → 其余 ~199 根旧 bar 被当新 bar 重复归档。实测同一批 bar emit 两次，
-   归档数 **2 → 4**。正确 seam（glib `binance_trading_ffi.mjs:269-280` 一手源码）是：
-   用 `lastFedDate[sym]` 水位线 + `bar_epoch_ms(b) > lastFed` 过滤出 fresh 后才逐根 feed。
+   归档数 **2 → 4**。方向来自业主 law 16"频繁读取，有限采信"（只喂新收盘根）；
+   glib `binance_trading_ffi.mjs:269-280` 曾用 `lastFedDate[sym]` 水位线 + `bar_epoch_ms(b) > lastFed`
+   过滤 fresh——**仅作历史思路参考，不是范本**：glib 代码错误多、JS 依赖、已停更，
+   具体实现须按本项目事实 + compiler 实证自建（见 §8：glib 只取指导不取代码）。
 3. **合成只服务 IB**：`five_second_to_*` 存在的前提是 provider 只给 5s 原料。Binance 直供成品，
    不触发该前提。
 
@@ -143,3 +145,22 @@ glibe `binance/kline.gleam:56-69` 的裁决 *"provider 直接提供的周期照�
 - **错误形态**：glib `binance.gleam:44` 的**单构造器** + `interval` 参数选变体，被业主判
   *"定义变体才是对的，glib 是错误的，后面进行不下去"*。**不要照它设计**。
 - 证据等级：以上均为业主原话 + glibe 一手源码（含 `binance_kline_to_sourcebar_test` 钉住）。
+
+---
+
+## 8. glib 只是参考资料——只取指导，不取代码（业主裁决，2026-11-19）
+
+业主逐字："**glib有部分成功的代码，最主要是记录了大量我的指导，但是也有大量的错误，AI纸上谈兵，计划文档搞了很多，代码完全脱节瞎写。加上依赖JS，已经停止更新，仅作为参考资料了。**"
+
+兄弟项目从 glib 取经时按此分层（这也是对本文 §5 那句"lastFedDate 仅供参考"的依据）：
+
+| glib 里的东西 | 能否作依据 |
+|---|---|
+| 业主原话（RULINGS / DESIGN / memory 中带 owner 逐字的裁决） | ✅ 一手指导，逐字引用标出处 |
+| 文档中的 law / 设计意图 | ✅ 作方向，落地仍需核实 |
+| AI 写的代码（`.mjs` / `.gleam`） | ❌ "大量错误、纸上谈兵、代码与文档脱节"，仅知"曾做过"，**绝不照抄** |
+| 依赖 JS 的部分 | ❌ 已停更，且 BEAM 项目平台不同，不作移植范本 |
+
+取经顺序：**业主原话 > glibe 已落地且测试钉住的代码 > glib 文档里的指导 > glib 代码（仅参考）**。
+本文 §5 提到 glib 的 `lastFedDate` fresh 过滤，正是按这一层处理——"只喂新收盘根"的方向来自
+业主 law 16"频繁读取，有限采信"，而不是照抄那段 JS。
