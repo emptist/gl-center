@@ -156,6 +156,48 @@ JavaScript target the compiled `Result` has `isOk()` and **no** `isErr()`.
 - **A rename reaches the code and the prose.** Never a quote: his words stay
   verbatim.
 
+### The most basic naming discipline — AI agents violate this constantly
+
+**Your label is not you.** If the transcript prefix `"D:"` marks a Doctor
+speaker, do NOT name an enum constructor `Doctor`. The constructor is a branch
+selector; the Doctor is a medical professional with domain knowledge, vocabulary
+constraints, speaker embeddings, and behavioral rules. These are not the same
+thing. Confusing them is a low-level mistake that is easy to make when rushed
+and the source of every other bad design decision that follows.
+
+**This is also namespace theft.** By naming a switch branch `Doctor`, you steal
+the word. The real Doctor type now has nowhere clean to live — the name is
+already taken. Even if you somehow manage to have both (Gleam's separate type
+and value namespaces make this technically possible), every reader must scan
+surrounding context to know which one they are looking at. Chaos is guaranteed.
+
+**What happened in this project (Nov 2026):** audio_splitter had
+`Role { Doctor Patient }` where `Doctor` and `Patient` were enum constructors
+whose only job was to map to the letters `"D"` and `"P"` at the JSON boundary.
+The real Doctor was never modeled — a full persona type with its own behavior
+never got written because the name was already claimed by a switch. The fix
+took three days, seven files, and a **major version bump (1.2.1 → 2.0.0)** with
+six breaking API renames for every downstream consumer. AI agents will repeat
+this mistake on every project unless this rule is explicit.
+
+**The rule:** name every identifier after the *thing it represents*, not after
+some other thing that happens to be associated with it. A constructor that
+carries a letter `"D"` at an I/O boundary is a **speaker label**. Name the sum
+type `SpeakerLabel`, the constructors `LabelDoctor` / `LabelPatient`, and let
+the real `Doctor` be a proper custom type (or domain alias) when you actually
+need one. The extra wrapping constructor is the price of not lying with names.
+
+**Measured consequences in this session alone:**
+- 26 wire-format test failures when a batch regex edit silently corrupted a
+  decoder — caused by the ambiguity of what `Role.Doctor` meant
+- Three dead-end detours inventing Gleam syntax that doesn't exist (`Role.X`
+  qualified constructors, `type X = A | B` union aliases) — caused by not
+  being clear what `Role` actually was
+- A 9-file refactor touching every caller in every module — caused by the
+  word "role" being baked into field names, function names, variable names,
+  and doc comments across the codebase
+- An entire afternoon lost to this naming chain reaction
+
 ---
 
 ## 5. `let assert` and `assert` are two DIFFERENT syntaxes — never swap them
