@@ -298,3 +298,27 @@ No symlinks. No mirrored directory tree. No guard script, no sync daemon, no
 automatic cross-repo write. No business implementation — the `////` note is
 the design-stage artifact; `to_string` is the only computed value in the
 package.
+
+## 9. Official Gleam URLs — the source, when gl-center is not enough
+
+Only gleam.run and packages.gleam.run are reliable. No third-party books,
+tutorials, or cheatsheets.
+
+https://gleam.run/documentation/
+https://packages.gleam.run/
+
+hex.pm is where BEAM packages live (Gleam, Elixir, Erlang, any BEAM language).
+Gleam uses hex.pm as its package registry — gleam run → packages.gleam.run is
+the official index, hex.pm is the underlying host:
+
+https://hex.pm/
+
+gleam.run has no sitemap and is hard to search. When you need to find
+something fast across Gleam packages, use deepwiki (has site-level search):
+
+https://deepwiki.com/gleam-lang/
+
+gl-center says **what works here** (measured on this machine, this Gleam
+version). gleam.run says **what the language intends** (may change). When
+the two disagree — read both. The counterexample in gl-center is compiled;
+the convention in gleam.run is guidance.
