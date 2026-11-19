@@ -44,11 +44,12 @@ stat -f '%i %l' /Users/jk/gits/gl-center/gleam-thinking-core.md \
 
 ## 2. The flat shelf — `knowledge/`
 
-`knowledge/` is **one level deep: 23 tracked files, 0 subdirectories, 0
+`knowledge/` is **one level deep: 24 tracked files, 0 subdirectories, 0
 symlinks** (18 in the original shelf, plus `externals.md`,
 `beam-doors-measured.md` and `beam-cross-platform-measured.md`, all added
-2026-11-15, plus `gleam-document-led-tdd.SKILL.md` and
-`beam-on-the-ground-measured.md`, both added 2026-11-19). Each
+2026-11-15, plus `gleam-document-led-tdd.SKILL.md`,
+`beam-on-the-ground-measured.md` and `binance-api-measured.md`, all added
+2026-11-19). Each
 file is a single `ln` to a single document in a WorkBuddy skill directory:
 `SKILL.md`, sixteen `references/*.md`, and four `workflows/*.md` point into
 `~/.workbuddy/skills/gl-center/`
@@ -63,6 +64,12 @@ link into the producing project's docs:
 `prog_langs/.../audio_splitter/docs/beam-on-the-ground-measured.md` — same inode
 `341770712`, links 2. That is still the same one-file protocol, just a different
 consumer directory.
+
+A second such contributed doc, added 2026-11-19: `binance-api-measured.md`
+(first-party Binance kline-stream evidence), hard-linked into its producing
+project at `tools_ib/try_plushie/docs/binance-api-measured.md` — same inode
+`342160097`, links 2, no symlink. Like `beam-on-the-ground-measured.md` it has
+no WorkBuddy counterpart; the project's `docs/` is its second name.
 
 Measured 2026-11-15: `externals.md` had two **byte-identical but separate
 inodes** (centre `339942506`, skill `339942149`, `cmp` 0). `cmp` cannot tell a
