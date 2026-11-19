@@ -122,3 +122,24 @@ glibe `binance/kline.gleam:56-69` 的裁决 *"provider 直接提供的周期照�
 
 *本文由 try_plushie 项目在核查 Binance API 时整理，经 `ln` 硬链接回该项目 `docs/`；同一 inode，
 改一处即改全部。原文出处与行号已随文保存，2026-11-19。*
+
+---
+
+## 7. 数据源专属类型必须是变体（业主裁决，2026-11-19）
+
+兄弟项目若照本文接 Binance，还要遵守一条被反复搞错的类型规则：
+
+> **provider 自己的 bar 类型必须按周期定义成变体**（`BinanceKlineOneMinute` …
+> `BinanceKlineOneMonth`），转换函数 `to_sourcebar(kline)` **不接受 `interval` 参数**，
+> 穷举变体一对一映射到标准 `SourceBar`。
+
+- **正确参照**：glibe `src/glibe/binance/kline.gleam`，文件头逐字记业主原话（2026-11-13 / R28）：
+  *"binance的kline包含很多特殊字段…他们两家的sourcebar绝对不同，要保留原生态，并且各自标准化"*、
+  *"基本的构成是 来源+bar名称+时间跨度，是一贯的"*；变体必要性（2026-11-01）：
+  *"…无法用timeframe隔离，要混用，所以要变体"*。
+- **为什么 `to_sourcebar` 无 interval 参数**：`Interval` 只属于 `Instrument.timeframes` 的 key；
+  若转换器收外部 interval，grade 就成了调用方声称的数字，可能与手上 bar 不符——
+  *"校服就是变体，通过类型即可知道是什么"*（2026-10-26）。
+- **错误形态**：glib `binance.gleam:44` 的**单构造器** + `interval` 参数选变体，被业主判
+  *"定义变体才是对的，glib 是错误的，后面进行不下去"*。**不要照它设计**。
+- 证据等级：以上均为业主原话 + glibe 一手源码（含 `binance_kline_to_sourcebar_test` 钉住）。
