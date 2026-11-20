@@ -44,12 +44,12 @@ stat -f '%i %l' /Users/jk/gits/gl-center/gleam-thinking-core.md \
 
 ## 2. The flat shelf — `knowledge/`
 
-`knowledge/` is **one level deep: 24 tracked files, 0 subdirectories, 0
+`knowledge/` is **one level deep: 25 tracked files, 0 subdirectories, 0
 symlinks** (18 in the original shelf, plus `externals.md`,
 `beam-doors-measured.md` and `beam-cross-platform-measured.md`, all added
 2026-11-15, plus `gleam-document-led-tdd.SKILL.md`,
 `beam-on-the-ground-measured.md` and `binance-api-measured.md`, all added
-2026-11-19). Each
+2026-11-19, plus `plushie-cross-platform-measured.md` added 2026-11-21). Each
 file is a single `ln` to a single document in a WorkBuddy skill directory:
 `SKILL.md`, sixteen `references/*.md`, and four `workflows/*.md` point into
 `~/.workbuddy/skills/gl-center/`
@@ -70,6 +70,15 @@ A second such contributed doc, added 2026-11-19: `binance-api-measured.md`
 project at `tools_ib/try_plushie/docs/binance-api-measured.md` — same inode
 `342160097`, links 2, no symlink. Like `beam-on-the-ground-measured.md` it has
 no WorkBuddy counterpart; the project's `docs/` is its second name.
+
+A third contributed doc, added 2026-11-21: `plushie-cross-platform-measured.md`
+(plushie cross-platform capability measurements + companion-library selection
+results, distilled from the `try_plushie` lab). Hard-linked into its producing
+project at `tools_ib/try_plushie/docs/plushie-cross-platform-measured.md` — same
+inode `342488015`, links 2, no symlink. No WorkBuddy counterpart; the project's
+`docs/` is its second name. Note the lab's owner ruling recorded in that doc:
+the trading/analysis part is a test subject, **not** something to learn from —
+only the plushie capabilities and the library comparison/selection are.
 
 Measured 2026-11-15: `externals.md` had two **byte-identical but separate
 inodes** (centre `339942506`, skill `339942149`, `cmp` 0). `cmp` cannot tell a
