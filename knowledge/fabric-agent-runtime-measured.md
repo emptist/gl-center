@@ -107,3 +107,32 @@ gleam build --target erlang --warnings-as-errors && gleam docs build
 # write the in-memory model smoke test (§2), then:
 gleam test --target erlang
 ```
+
+## 6. Can it act as a coding-agent engine for Gleam programming? (owner clarify 2026-11-21)
+
+**Owner re-framed the question**: not "use it inside try_plushie", but "in the coding
+environment, can it help with Gleam programming" — i.e. is Fabric usable as the
+engine of a coding agent (read/write files, grep, run `gleam build`, call an LLM)?
+
+**First-party source audit** (`gleam add fabric` 0.5.0, read `build/packages/fabric/src/`):
+- `fabric/tool.gleam` public API is a **tool-definition DSL only**: `define`, `bind`,
+  `bind_settling`, `settle`, `with_replay`, `with_timeout`, `input`, `valid_name`.
+  It defines what a tool *is*; it ships **no concrete tools**.
+- The whole source tree has **no** file / shell / grep / edit / patch tool module
+  (only `internal/executor.gleam`, an internal runner executor, not a command tool).
+  Literal `write_file` / `read_file`: **zero occurrences** in all of `fabric/src`.
+- `fabric/llm.gleam` exposes `model` / `configured_model` — real provider access goes
+  through the `llm_wire` adapter + an **application-started HTTP Gun client**. `Model`
+  is a pure `Request -> Reply` function; Fabric keeps the transcript and resends it
+  whole each turn (no token streaming; official docs state this explicitly).
+
+**Verdict**: usable as a **bare runtime skeleton** for a self-built coding agent
+(agent loop + typed tools + policy gate + cancellation + durable recovery), but
+**NOT an out-of-the-box coding assistant**. To make it write Gleam code you must
+build everything a coding agent needs yourself, each as a `tool.define` with its own
+json_blueprint codec: read file, write/edit file, grep, run `gleam build`/`gleam test`,
+plus wire a real LLM provider and define the approval policy. Relative to an existing
+coding agent (e.g. WorkBuddy), Fabric's incremental value is typed tool boundaries +
+policy gate + recovery-after-process-loss; the cost is building all tools and the
+provider hookup yourself. Graded `[推断]`: the "suits a coding-agent engine" framing
+is structural reasoning — no evidence the owner decided to build one. No decision.
