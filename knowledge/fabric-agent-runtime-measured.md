@@ -136,3 +136,54 @@ coding agent (e.g. WorkBuddy), Fabric's incremental value is typed tool boundari
 policy gate + recovery-after-process-loss; the cost is building all tools and the
 provider hookup yourself. Graded `[推断]`: the "suits a coding-agent engine" framing
 is structural reasoning — no evidence the owner decided to build one. No decision.
+
+## 7. Hands-on spikes — what Fabric can/cannot do, measured (2026-11-21)
+
+Owner: "新建一个测试项目尽情测试：在项目自身，以及在编程过程中，可不可以用、如何用、能帮你做什么".
+Created `~/gits/hub/test_fabric` (gleam new), `gleam add fabric` 0.5.0, wrote 3 real spikes.
+Key technique: a **scripted Model** (pure fn `Request -> Reply`, no network/LLM) drives the tool
+loop deterministically — this exercises Fabric's real machinery without needing an API key.
+Model decides turn-by-turn by inspecting `Request.messages` (`ToolResultMessage` content is
+**JSON-encoded** — `codec.string()` yields a quoted string, so match with substring not equality).
+
+### 7.1 Spike A — Fabric as a project runtime: YES `[实证]`
+Typed tool `add(a,b)->Int` (json_blueprint codec), `policy.always_allow`, in-memory store,
+scripted model: turn1 `ToolRequest` calling add, turn2 `FinalAnswer`. Result:
+`SPIKE_A snapshot: turns_used=2 actions=1 status=Completed(done)` — the typed handler really
+ran (snapshot actions recorded it), result round-tripped back into the transcript, typed final
+answer produced. The full agent loop executes on this machine, no LLM/provider needed.
+
+### 7.2 Spike B — can it be my coding assistant? YES, but I build everything `[实证]`
+Real file tools `read_file`/`write_file` via `simplifile` touching real disk. Scripted model:
+read a deliberately broken `pub fn main() { 1 + }` → write the fixed `1 + 2`. Result:
+`SPIKE_B file_written=pub fn main() { 1 + 2 } turns=3 actions=2` — Fabric really changed a
+file on disk. **But every piece of "intelligence" was mine**: I wrote the tools, their codecs,
+and the scripted decision sequence. Fabric supplied the loop, the typed boundaries, the store,
+the action record; it supplied **no** understanding of what "fix" means. Swap the scripted model
+for `fabric/llm.model` + an llm_wire provider to get real cognition — that part is the app's job.
+
+### 7.3 Spike C — policy gate protects against a dangerous tool: YES `[实证]`
+Policy denies any action named `write_file`. Scripted model tries to write `/tmp/spike_c_...`.
+Result: `SPIKE_C status_finished=true actions=1 file_exists=false` — the tool handler never ran;
+the denial happened **before** execution and is auditable in the snapshot. This is Fabric's
+real edge over a plain loop: typed policy gate + per-action record, useful if a coding agent
+must be constrained (e.g. "no writes outside src/", "approve before delete").
+
+### 7.4 What this means for "help me program"
+- **能 (can)**: as a *runtime* for a self-built coding agent — loop, typed tool I/O, policy gate
+  with approval/deny, per-action audit, recoverable store. All three verified by running code.
+- **如何 (how)**: define each capability as a `tool.define` + `tool.bind` with a codec; write a
+  `Model` (or wire `llm.model` to a provider); set a `Policy`; run via `store.in_memory` →
+  `fabric.start` → `fabric.await` → `fabric.snapshot`. To actually *think*, a real LLM provider
+  is required — the scripted model only proves plumbing.
+- **帮我做什么 (what it does for me)**: today, nothing I (an already-capable agent) can't do
+  directly — it would *wrap* tool calls in boundaries/approval/audit, at the cost of 19 deps and
+  building every tool by hand. Its value appears when a coding agent must be **constrained and
+  auditable** (policy gate + recovery), not for raw code-writing ability. Graded `[实证]` for the
+  mechanisms; `[推断]` that this is worth adopting — no owner decision.
+- **集成摩擦 `[实证]`**: importing `json_blueprint`/`simplifile`/`gleam_time` directly triggers
+  "transitive dependency imported" future-warnings; fixing needs them as direct deps, but
+  `gleam add` re-resolves against `repo.hex.pm` which timed out here (network, not Fabric).
+  Plain `gleam build` / `gleam test` are clean (4 tests passed); only `--warnings-as-errors`
+  rejects those 3 future-warnings. Tool results are JSON text — match by substring/parse, not
+  raw equality.
