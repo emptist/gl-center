@@ -8,6 +8,22 @@ Owner rulings 2026-11-13, verbatim:
 >
 > "这样在我的 gits/里面就有了一个gleam语言的skill等等资料中心。各project不用去各自为政，混乱不堪"
 
+## 0. ⚠️ 文档来源声明
+
+本仓库**所有文档均由 AI 制作**（Gleam 知识整理、BEAM 实测、项目间对比——
+AI 负责写，owner 负责裁决是否纳入）。使用时必须：
+
+1. **先读官方文档**再信这里的结论。官方永远是第一来源：
+   - Gleam: https://gleam.run/documentation/
+   - Erlang/BEAM: https://www.erlang.org/doc/
+2. **自己实测**——"measured" 后缀的文档是在本机测得的，换机器、换 OTP/Gleam
+   版本、换 OS 就可能不同。
+3. 遇到矛盾，**两边都读、都测**——不要盲目取信，也不要盲目否定。
+4. 本仓库的价值在于：把 AI 在本机实测过的坑、结论、owner 裁决集中在
+   一个可硬链接的地方，省得每个项目各写各的。结论可以复用，数字不能。
+
+---
+
 This repository is that centre. It is a real Gleam package, a flat shelf of
 single-file hard links, and ONE canonical thinking-core file. Projects do not
 keep their own copies any more; whoever needs a file links to it.
@@ -44,7 +60,7 @@ stat -f '%i %l' /Users/jk/gits/gl-center/gleam-thinking-core.md \
 
 ## 2. The flat shelf — `knowledge/`
 
-`knowledge/` is **one level deep: 26 tracked files, 0 subdirectories, 0
+`knowledge/` is **one level deep: 27 tracked files, 0 subdirectories, 0
 symlinks** (18 in the original shelf, plus `externals.md`,
 `beam-doors-measured.md` and `beam-cross-platform-measured.md`, all added
 2026-11-15, plus `gleam-document-led-tdd.SKILL.md`,
@@ -86,6 +102,24 @@ A fourth contributed doc, added 2026-11-21: `fabric-agent-runtime-measured.md`
 Hard-linked into `tools_ib/try_plushie/docs/fabric-agent-runtime-measured.md` —
 same inode `342623563`, links 2, no symlink. No WorkBuddy counterpart; the
 project's `docs/` is its second name.
+
+A fifth contributed doc, added 2026-11-21: `workbuddy-agent-capabilities-measured.md`
+(what WorkBuddy itself directly/indirectly supports for agent, memory,
+self-improvement and Gleam-programming-assistant work; first-party docs pages
+plus local config/skill state, graded direct / indirect / not-equivalent).
+Hard-linked into `tools_ib/try_plushie/docs/workbuddy-agent-capabilities-measured.md`
+— same inode `342641338`, links 2, no symlink. Its verdict keeps the two
+categories separate: WorkBuddy has these capabilities as an environment, but it
+is not an embeddable Gleam dependency like Fabric.
+
+A sixth contributed doc, added 2026-11-22: `beam-plushie-concurrency-measured.md`
+(BEAM scheduler internals, ERL_AFLAGS tuning +S/+SDcpu/+SDio, macOS 9种 BindType
+实测全 unbound、Linux-only `+sct` 前置要求、glibe/try_plushie/speak_engl
+四项目并发布局实证）。Hard-linked into speak_engl repo root as
+`BEAM_PLUSHIE_CONCURRENCY.md` — same inode `342820968`, links 2, no symlink.
+No WorkBuddy counterpart; the producing project's repo is its second name.
+核心决策之一：BEAM 调优放用户级 `~/.zshenv`，不碰项目代码——gl-center
+§5 待办 #1 已关闭。
 
 Measured 2026-11-15: `externals.md` had two **byte-identical but separate
 inodes** (centre `339942506`, skill `339942149`, `cmp` 0). `cmp` cannot tell a
