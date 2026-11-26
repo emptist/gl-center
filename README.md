@@ -43,38 +43,10 @@ Owner rulings 2026-11-13, verbatim:
    两个 skill 有新经验就追加到它们的 canonical 文件（§2/§5 的 in-place 规则），
    不另造平行版本。
 
-   **两个 plan skill 对比与选用（AI 加载本条即按此执行；2026-11-26 实测全文）**：
-
-   | 维度 | `planning-and-task-breakdown` | `create-plans` |
-   |---|---|---|
-   | 定位 | owner 点名的 plan skill；任务拆解 | 计划即 prompt + 执行纪律 |
-   | 体量 | 单文件 224 行 | 489 行 SKILL + 10 refs + 8 templates + 11 workflows |
-   | 强项 | 依赖图定序、垂直切片、每任务 Acceptance/Verify/Deps/Files/Scope、每 2-3 task checkpoint、XS–XL 定尺寸、red flags + 开工清单 | files/action/verify/done 四要素（action 写"做什么+避免什么+为什么"）、2-3 task/context 50% 原子性、偏差 5 规则、BRIEF→ROADMAP→PLAN→SUMMARY 层级 |
-   | 计划落盘/执行纪律 | 不管 | 管（PLAN.md IS the prompt） |
-   | 本机实测缺口 | 无 | `~/.claude/skills/expertise/` 不存在、`/run-plan` 命令不存在、3 个 reference 文件缺失 —— 不得依赖 |
-   | 选用 | P 阶段先用它拆依赖有序、可垂直切片的原子任务，定验收/验证 | 需要写成 `.planning/` PHASE PLAN、要执行期偏差/原子提交纪律时套它的格式与规则 |
-
-   下表为速查对照，其后分条为带行号的证据与选用意见（同信息两种形式，不视为两份结论）。
-
-   - `planning-and-task-breakdown`（owner 点名的 plan skill，单文件 224 行）：强在**任务拆解的严密**：
-     进 plan mode 只读不写码（`:24-33`）、依赖图自底向上定序（`:35-55`）、垂直切片（`:57-77`）、
-     每任务写清 Acceptance/Verification/Dependencies/Files/Scope（`:79-104`）、每 2-3 task 一个
-     checkpoint 且高风险早做（`:106-123`）、XS–XL 定尺寸（`:125-141`）、red flags 与开工前
-     verification 清单（`:205-223`）。它不管计划文件怎么落盘、不管执行纪律。
-   - `create-plans`（489 行 SKILL + 10 references + 8 templates + 11 workflows）：强在**计划即 prompt**
-     与执行纪律：PLAN.md 本身就是执行提示词（`:14-25`）、每任务 files/action/verify/done 四要素、
-     action 必须写清做什么+避免什么+为什么（plan-format.md `task_anatomy`）、
-     "2-3 task / context 50% 上限"原子性（`:27-53`、`references/scope-estimation.md`）、
-     偏差 5 规则（`:76-94`）、BRIEF→ROADMAP→RESEARCH→PLAN→SUMMARY 层级（`:377-400`）。
-     本机实测缺口：其 `domain_expertise` 指向 `~/.claude/skills/expertise/`（不存在）、
-     `/run-plan` slash command（本机无）、`<reference_index>` 列的部分文件
-     （directory-structure.md 等 3 个）实际缺失 —— 这些能力**不要依赖**，缺就走 graceful degradation。
-   - **选用意见**：两者不互斥，按"拆任务 → 落盘执行"两段用。P 阶段先用
-     `planning-and-task-breakdown` 把工作拆成依赖有序、可垂直切片的原子任务并定验收/验证；
-     需要把计划写成 `.planning/` PHASE PLAN 文件、并要执行期偏差/原子提交纪律时，再套
-     `create-plans` 的格式与规则。**计划不必啰嗦**：详细的代码形状、类型、每个 `///` 契约、
-     算法与边界，交给 DCA 的 GD 在模块 `////`/`///` 里落地（GDLTDD 的 G/D 步）；计划只保留
-     "做什么、按什么顺序、怎么验证完成"，不在计划里预写实现细节 —— 避免与 GD 双写漂移。
+   **P 阶段两个 plan skill 的对照表、选用意见、DCA 的 GDLTDD skill 文档 URL，
+   一律见 `AI-GLEAM-BEAM-WORKFLOW.md`（本仓库根目录，与 README 平级）；此处不复述。**
+   该文件是"AI Gleam+BEAM 编程项目工作流"总纲（PDCA 全流程），按 §4 文件级硬链接到
+   `~/.workbuddy/skills/gl-center/references/` 与各项目 `docs/`；跨会话 URL 见该文件 §5/§6。
 
 4. **gl-center 中的文档（files）凡是用到的，都一一采用硬连接（HARD link）方式，
    link 到自己项目的 docs 里面，一处改处处改，非常方便更新维护。**
