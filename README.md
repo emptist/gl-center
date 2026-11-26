@@ -43,6 +43,27 @@ Owner rulings 2026-11-13, verbatim:
    两个 skill 有新经验就追加到它们的 canonical 文件（§2/§5 的 in-place 规则），
    不另造平行版本。
 
+   **两个 plan skill 对比与选用（AI 加载本条即按此执行；2026-11-26 实测全文）**：
+   - `planning-and-task-breakdown`（owner 点名的 plan skill，单文件 224 行）：强在**任务拆解的严密**：
+     进 plan mode 只读不写码（`:24-33`）、依赖图自底向上定序（`:35-55`）、垂直切片（`:57-77`）、
+     每任务写清 Acceptance/Verification/Dependencies/Files/Scope（`:79-104`）、每 2-3 task 一个
+     checkpoint 且高风险早做（`:106-123`）、XS–XL 定尺寸（`:125-141`）、red flags 与开工前
+     verification 清单（`:205-223`）。它不管计划文件怎么落盘、不管执行纪律。
+   - `create-plans`（489 行 SKILL + 10 references + 8 templates + 11 workflows）：强在**计划即 prompt**
+     与执行纪律：PLAN.md 本身就是执行提示词（`:14-25`）、每任务 files/action/verify/done 四要素、
+     action 必须写清做什么+避免什么+为什么（plan-format.md `task_anatomy`）、
+     "2-3 task / context 50% 上限"原子性（`:27-53`、`references/scope-estimation.md`）、
+     偏差 5 规则（`:76-94`）、BRIEF→ROADMAP→RESEARCH→PLAN→SUMMARY 层级（`:377-400`）。
+     本机实测缺口：其 `domain_expertise` 指向 `~/.claude/skills/expertise/`（不存在）、
+     `/run-plan` slash command（本机无）、`<reference_index>` 列的部分文件
+     （directory-structure.md 等 3 个）实际缺失 —— 这些能力**不要依赖**，缺就走 graceful degradation。
+   - **选用意见**：两者不互斥，按"拆任务 → 落盘执行"两段用。P 阶段先用
+     `planning-and-task-breakdown` 把工作拆成依赖有序、可垂直切片的原子任务并定验收/验证；
+     需要把计划写成 `.planning/` PHASE PLAN 文件、并要执行期偏差/原子提交纪律时，再套
+     `create-plans` 的格式与规则。**计划不必啰嗦**：详细的代码形状、类型、每个 `///` 契约、
+     算法与边界，交给 DCA 的 GD 在模块 `////`/`///` 里落地（GDLTDD 的 G/D 步）；计划只保留
+     "做什么、按什么顺序、怎么验证完成"，不在计划里预写实现细节 —— 避免与 GD 双写漂移。
+
 4. **gl-center 中的文档（files）凡是用到的，都一一采用硬连接（HARD link）方式，
    link 到自己项目的 docs 里面，一处改处处改，非常方便更新维护。**
    这就是开篇三条逐字裁定与 §2、§4b、§5 的单一文件协议：`ln` 不带 `-s`，
