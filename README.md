@@ -30,9 +30,15 @@ Owner rulings 2026-11-13, verbatim:
 
 3. **AI 要牢记 PDCA，并且有两个 skill 直接相关：plan 阶段在前，要用到 plan 那个 skill；
    DCA 在后，要用到 GDLTDD 那个 skill。这两个 skills 要经常维护。**
-   plan skill = `create-plans`（`tools_ib/glibe/.workbuddy/memory/2026-11-20.md:64-75`、
-   `.planning/BRIEF.md:23,47,50`）；DCA skill = `gleam-document-led-tdd`
+   plan skill = `planning-and-task-breakdown`（owner 2026-11-26 明确点名：`~/.workbuddy/skills/planning-and-task-breakdown/SKILL.md:2`
+   与 `~/.config/opencode/skills/planning-and-task-breakdown/SKILL.md:2` 同名）；
+   DCA skill = `gleam-document-led-tdd`
    （§2 "The gdltdd skill, shared 2026-11-19"，`~/.workbuddy/skills/gleam-document-led-tdd/SKILL.md`）。
+   历史注记（避免旧记录造成二次混乱）：`create-plans` 是另一个层级计划 skill，产出 `.planning/` 的
+   BRIEF/ROADMAP/PLAN 结构（`tools_ib/glib/.workbuddy/memory/2026-09-20.md:75-76`），旧记录曾把两者并称
+   "planning skill"（`tools_ib/glib/.workbuddy/memory/2026-10-04.md:232`、`2026-10-06.md:786-788`）；
+   我之前把 `create-plans` 当成 owner 点名的 plan skill 是按产出格式倒推的，不是 owner 原话 —— 以本条
+   owner 2026-11-26 裁定为准：plan skill 的名字是 `planning-and-task-breakdown`。
    GDLTDD 的 owner 原话与 DCA 六步见 `tools_ib/glibe/.planning/GDLTDD.md:1-8,15-25`。
    两个 skill 有新经验就追加到它们的 canonical 文件（§2/§5 的 in-place 规则），
    不另造平行版本。
