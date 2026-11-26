@@ -44,6 +44,18 @@ Owner rulings 2026-11-13, verbatim:
    不另造平行版本。
 
    **两个 plan skill 对比与选用（AI 加载本条即按此执行；2026-11-26 实测全文）**：
+
+   | 维度 | `planning-and-task-breakdown` | `create-plans` |
+   |---|---|---|
+   | 定位 | owner 点名的 plan skill；任务拆解 | 计划即 prompt + 执行纪律 |
+   | 体量 | 单文件 224 行 | 489 行 SKILL + 10 refs + 8 templates + 11 workflows |
+   | 强项 | 依赖图定序、垂直切片、每任务 Acceptance/Verify/Deps/Files/Scope、每 2-3 task checkpoint、XS–XL 定尺寸、red flags + 开工清单 | files/action/verify/done 四要素（action 写"做什么+避免什么+为什么"）、2-3 task/context 50% 原子性、偏差 5 规则、BRIEF→ROADMAP→PLAN→SUMMARY 层级 |
+   | 计划落盘/执行纪律 | 不管 | 管（PLAN.md IS the prompt） |
+   | 本机实测缺口 | 无 | `~/.claude/skills/expertise/` 不存在、`/run-plan` 命令不存在、3 个 reference 文件缺失 —— 不得依赖 |
+   | 选用 | P 阶段先用它拆依赖有序、可垂直切片的原子任务，定验收/验证 | 需要写成 `.planning/` PHASE PLAN、要执行期偏差/原子提交纪律时套它的格式与规则 |
+
+   下表为速查对照，其后分条为带行号的证据与选用意见（同信息两种形式，不视为两份结论）。
+
    - `planning-and-task-breakdown`（owner 点名的 plan skill，单文件 224 行）：强在**任务拆解的严密**：
      进 plan mode 只读不写码（`:24-33`）、依赖图自底向上定序（`:35-55`）、垂直切片（`:57-77`）、
      每任务写清 Acceptance/Verification/Dependencies/Files/Scope（`:79-104`）、每 2-3 task 一个
