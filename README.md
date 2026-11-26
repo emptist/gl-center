@@ -8,6 +8,60 @@ Owner rulings 2026-11-13, verbatim:
 >
 > "这样在我的 gits/里面就有了一个gleam语言的skill等等资料中心。各project不用去各自为政，混乱不堪"
 
+---
+
+## Owner standing rules for AI developers（2026-11-26）
+
+> owner 2026-11-26 给出的 6 条长期要求，按原话要点落盘。第 3 条原文 `sill` 是
+> `skill` 的打字错误。前面 2026-11-13 的三条逐字裁定与本节不冲突：前者定义
+> "一个文件、一个硬链接"的协议，本节定义 AI 应遵循的工作规则。
+
+1. **用户新项目将会恪守 Gleam+BEAM，是 30 年编程实践的最终选择。**
+   glibe 已记录的逐字是"我用了几十年时间，从Smalltalk出发，归宿到BEAM，
+   以后不会再变化了"（`tools_ib/glibe/README.md:43-45`、
+   `tools_ib/glibe/docs/RULINGS.md:5757`）；本条按 owner 本次表述写作 30 年。
+   新项目默认 BEAM-native、Gleam 优先，不再另起技术路线。
+
+2. **AI 编程要想高效率获得成功，需要不断学习总结 Gleam 语言和 BEAM 的相关知识技能。**
+   本中心的存在理由就是把 AI 本机实测与 owner 裁决集中到可硬链接的单一文件；
+   §0 的"官方文档优先 + 自己实测 + 矛盾两边都读都测"是学习方法，
+   §4b 的"新知识追加到 canonical 文件"是总结落盘方式。
+   `knowledge/think-in-types.md:7-8` 记着 owner 逐字："你还必须要有skill之类的东西，约束你的思维模式。"
+
+3. **AI 要牢记 PDCA，并且有两个 skill 直接相关：plan 阶段在前，要用到 plan 那个 skill；
+   DCA 在后，要用到 GDLTDD 那个 skill。这两个 skills 要经常维护。**
+   plan skill = `create-plans`（`tools_ib/glibe/.workbuddy/memory/2026-11-20.md:64-75`、
+   `.planning/BRIEF.md:23,47,50`）；DCA skill = `gleam-document-led-tdd`
+   （§2 "The gdltdd skill, shared 2026-11-19"，`~/.workbuddy/skills/gleam-document-led-tdd/SKILL.md`）。
+   GDLTDD 的 owner 原话与 DCA 六步见 `tools_ib/glibe/.planning/GDLTDD.md:1-8,15-25`。
+   两个 skill 有新经验就追加到它们的 canonical 文件（§2/§5 的 in-place 规则），
+   不另造平行版本。
+
+4. **gl-center 中的文档（files）凡是用到的，都一一采用硬连接（HARD link）方式，
+   link 到自己项目的 docs 里面，一处改处处改，非常方便更新维护。**
+   这就是开篇三条逐字裁定与 §2、§4b、§5 的单一文件协议：`ln` 不带 `-s`，
+   只用文件级硬链接；编辑必须 in place；`stat -f '%i %l'` 验证同一 inode 与链接数；
+   禁目录链接、禁 symlink。
+
+5. **try_plushie 是技术实验室，用来试验 plushie 相关各种技术，探索最佳方式，供其他项目采纳。
+   其他项目应该充分学习，尽量采纳。**
+   实验室定位见 `knowledge/plushie-cross-platform-measured.md:6-15` 与
+   `tools_ib/try_plushie/README.md:3-7`、`plushie-architecture.md:42-55`。
+   采纳范围遵守实验室自己的红线：学 plushie 各项能力、配套库对比与选择结果；
+   交易/分析部分的 design/logic 是测试题材，不借鉴。
+
+6. **如果 AIs 在学习采纳 try_plushie 过程中发现了有待改进的地方，应该在它的项目 docs 内
+   写 issues 报告、改进意见；在可以保证 try_plushie 代码质量不下降的前提下，
+   可以着手对它进行改正，改正必须遵循以上 PDCA。**
+   "它的项目 docs" 指 `tools_ib/try_plushie/docs/`；先 file:line 证据报告 issue，
+   再按 P（create-plans）→ DCA（GDLTDD）走 RED→GREEN 与六门禁。
+   同构授权已有先例：owner 对 `bar_stream_chart` 的原话见
+   `tools_ib/glibe/.workbuddy/memory/2026-11-23.md:127-139`；
+   glibe 2026-11-26 对 try_plushie 的 issue 报告写在 glibe 侧
+   （`docs/ISSUE-2026-11-26-gui-rewrite.md`），尚不是对 try_plushie 代码的改动授权。
+
+---
+
 ## 0. ⚠️ 文档来源声明
 
 本仓库**所有文档均由 AI 制作**（Gleam 知识整理、BEAM 实测、项目间对比——
