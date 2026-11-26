@@ -62,11 +62,12 @@ canonical 文件（gl-center README §2/§5 in-place 规则），不另造平行
 
 DCA 用 **GDLTDD skill `gleam-document-led-tdd`**（owner 口称 "gdltdd"）。
 
-- **GDLTDD skill 文档 URL（canonical，本机绝对路径）**：
-  `file:///Users/jk/gits/gl-center/knowledge/gleam-document-led-tdd.SKILL.md`
-  （等价路径 `/Users/jk/gits/gl-center/knowledge/gleam-document-led-tdd.SKILL.md`；
-  它与 `~/.workbuddy/skills/gleam-document-led-tdd/SKILL.md` 是同一 inode `341913160`，
-  见 gl-center README §2 "The gdltdd skill, shared 2026-11-19"）。
+- **GDLTDD skill 文档 URL**：
+  - WorkBuddy 资料库（跨机器可访问）：`https://www.workbuddy.cn/space/d/8q0gSx7OQ0bHXVxRlL4Iuw`
+  - 本机 canonical：`file:///Users/jk/gits/gl-center/knowledge/gleam-document-led-tdd.SKILL.md`
+    （等价路径 `/Users/jk/gits/gl-center/knowledge/gleam-document-led-tdd.SKILL.md`；
+    它与 `~/.workbuddy/skills/gleam-document-led-tdd/SKILL.md` 是同一 inode `341913160`，
+    见 gl-center README §2 "The gdltdd skill, shared 2026-11-19"）。
 - 该 skill 是**单文件完整 skill**：合法 SKILL.md frontmatter + 正文，无需 `references/` 树。
 - Owner 逐字原话与 DCA 六步见 `tools_ib/glibe/.planning/GDLTDD.md:1-8,15-25`。
 - **G/D 步**：GD = Gleam Documentation，即每个模块的 `////`（模块级，点名 `.planning` 计划项）
@@ -88,8 +89,13 @@ DCA 用 **GDLTDD skill `gleam-document-led-tdd`**（owner 口称 "gdltdd"）。
 用户级记忆 `~/.workbuddy/user-96be3382-fb14-490e-a678-7d1784ccb195-personal/MEMORY.md`
 与项目记忆均保存本文件 URL，便于跨会话加载：
 
-- 本工作流 canonical URL：`file:///Users/jk/gits/gl-center/AI-GLEAM-BEAM-WORKFLOW.md`
-- GDLTDD skill 文档 URL：`file:///Users/jk/gits/gl-center/knowledge/gleam-document-led-tdd.SKILL.md`
+- 本工作流 WorkBuddy 资料库 URL（跨机器可访问）：`https://www.workbuddy.cn/space/d/4euNHm6siJkJIdsRpM2BWg`
+- 本工作流本机 canonical URL：`file:///Users/jk/gits/gl-center/AI-GLEAM-BEAM-WORKFLOW.md`
+- GDLTDD skill 文档资料库 URL：`https://www.workbuddy.cn/space/d/8q0gSx7OQ0bHXVxRlL4Iuw`
+- GDLTDD skill 文档本机 URL：`file:///Users/jk/gits/gl-center/knowledge/gleam-document-led-tdd.SKILL.md`
+
+注意：资料库是上传时的快照，本地 canonical 才是权威（一处改处处改）；
+新经验先改本地 canonical 文件，再视需要重新上传到资料库更新快照。
 
 ## 6. 硬链接位置（同一 inode）
 
