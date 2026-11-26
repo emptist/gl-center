@@ -43,17 +43,20 @@ Owner rulings 2026-11-13, verbatim:
    只用文件级硬链接；编辑必须 in place；`stat -f '%i %l'` 验证同一 inode 与链接数；
    禁目录链接、禁 symlink。
 
-5. **try_plushie 是技术实验室，用来试验 plushie 相关各种技术，探索最佳方式，供其他项目采纳。
-   其他项目应该充分学习，尽量采纳。**
-   实验室定位见 `knowledge/plushie-cross-platform-measured.md:6-15` 与
-   `tools_ib/try_plushie/README.md:3-7`、`plushie-architecture.md:42-55`。
+5. **try_plushie 是 plushie 相关技术的实验室，不是其他实验室**；它专门用来试验
+   plushie 相关各种技术、探索最佳方式，供其他项目采纳；其他项目应该充分学习，尽量采纳。
+   **owner 2026-11-26 追加更正（逐字）**："try_plushie 是plushie相关技术的实验室，
+   不是其他实验室。你写的漏掉了试验对象。"
+   这个 plushie 相关技术实验室的定位见 `knowledge/plushie-cross-platform-measured.md:6-15`
+   与 `tools_ib/try_plushie/README.md:3-7`、`plushie-architecture.md:42-55`。
    采纳范围遵守实验室自己的红线：学 plushie 各项能力、配套库对比与选择结果；
    交易/分析部分的 design/logic 是测试题材，不借鉴。
    **owner 2026-11-26 再次确认这是正确边界，并给出原因（逐字）**："只学 plushie
    能力/库选型、不学交易分析，这是对的，正确的边界，因为try_plushie 虽然我命名很明确，
    我的话也很明确，要学习的是plushie，但是AI还是会误解，所以必须给他定死。"
    因此这是**硬边界，不是建议**：即使项目名称已经写明 plushie、即使 owner 已多次说
-   "要学习的是 plushie"，也不得据此把交易/分析部分纳入学习、借鉴或移植范围。
+   "要学习的是 plushie"，也不得据此把交易/分析部分纳入学习、借鉴或移植范围，
+   更不得把它当成"泛技术实验室"来采纳无关试验。
 
 6. **如果 AIs 在学习采纳 try_plushie 过程中发现了有待改进的地方，应该在它的项目 docs 内
    写 issues 报告、改进意见；在可以保证 try_plushie 代码质量不下降的前提下，
