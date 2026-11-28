@@ -384,11 +384,15 @@ machine (2026-11-19).
 1. Already installed: `~/.workbuddy/skills/gl-center/SKILL.md` (the thinking
    core, hard link, inode `324709842`) and its `references/`, `workflows/`.
    Just load the `gl-center` skill by name — no linking needed to read.
-   `gleam-document-led-tdd/SKILL.md` is likewise installed as a hard link.
+   `gleam-document-led-tdd/SKILL.md` is likewise installed as a hard link
+   (inode `341913160`), and `rust-document-led-tdd/SKILL.md` the same way
+   (inode `344954133`) — the Rust port of the same method.
 2. To use a shelf file inside a *different* WorkBuddy project, link it into that
    project's own skill dir (§2 example). The project can then load it as a skill.
 3. New knowledge goes in by appending to the canonical file **in place** —
-   `cat >>`, `>` , `cp src name`, or a Python `open(path, "w")`. Do NOT edit a
+   `cat >>`, `>`, `cp src name`, or an editor that writes the file in place.
+   **Do not use Python** (owner 2026-11-23: *"禁止在任何情况下使用Python！
+   只会干扰，没有任何可取之处。"*), and do NOT edit a
    linked file through an editor that does write-temp-then-rename (atomic save):
    that replaces the name with a fresh inode and silently drops every other
    link (§5). After any edit: `stat -f '%i %l' <both names>` must still show one
@@ -402,6 +406,8 @@ machine (2026-11-19).
    - the shelf: `/Users/jk/gits/gl-center/knowledge/*.md`
    - the gdltdd skill as a normal doc:
      `/Users/jk/gits/gl-center/knowledge/gleam-document-led-tdd.SKILL.md`
+   - the rdltdd skill (the Rust port) as a normal doc:
+     `/Users/jk/gits/gl-center/knowledge/rust-document-led-tdd.SKILL.md`
    - the Gleam design note: `src/gleam_language.gleam` `////` block (§3), or
      `gleam docs build` / `gleam export package-interface` output.
 2. To keep a local name in your own project, hard-link the single file (§2):
