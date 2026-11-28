@@ -416,3 +416,33 @@ from real use, not in advance.
 
 Leave these empty until measured. A section describing a round that has not
 happened is prose pretending to be a measurement.
+
+## Citation status, checked 2026-11-29 (the paths moved; the findings stand)
+
+The rounds above cite glibe files by bare name, and by line number. The glibe
+tree has since been rebuilt: the modules moved under `src/glibe/`, and the
+`05-doc-tdd` phase directory was renamed. **The findings are unaffected; the
+paths need the prefix.** Measured by checking every path-like token in this
+file against the filesystem.
+
+| cited as | lives now at |
+|---|---|
+| `src/timeframe.gleam` | `src/glibe/timeframe.gleam` |
+| `src/branch.gleam` | `src/glibe/branch.gleam` |
+| `src/config.gleam` | `src/glibe/config.gleam` |
+| `src/desk.gleam` | `src/glibe/desk.gleam` |
+| `src/instrument.gleam` | `src/glibe/instrument.gleam` |
+| `src/engine.gleam` | deleted — that deletion is R46, and this citation is the record of it |
+| `test/glibe_test.gleam` | still there |
+| `app/message.gleam`, `app/dashboard.gleam` | **gone from this machine** — the 2026-11-19 app-skeleton round is not in the current tree |
+| `.planning/phases/05-doc-tdd/05-01-PLAN.md` | phase renamed; that plan is not at this path any more |
+| `/tmp/gleam_todo_probe`, `/tmp/underscore_probe` | gone — /tmp probes, historical only |
+
+Still valid, checked: `docs/RULINGS.md`, `gleam_dltdd/` and its
+`.planning/01-dltdd/01-PLAN.md`, `~/.workbuddy/skills/gl-center/references/gleam-core.md`,
+`.github/workflows/test.yml`, `/opt/homebrew/bin/gleam`.
+
+Line numbers quoted in the rounds (`timeframe.gleam:79-83`,
+`instrument.gleam:116`) are **snapshots of a tree that has moved**; read
+them as "in that round", not as "now". The same rule the owner hit when a
+`gleam format` re-wrap invalidated a line number.

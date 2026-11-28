@@ -250,6 +250,36 @@ Measured: centre `knowledge/rust-document-led-tdd.SKILL.md` and
 `~/.workbuddy/skills/rust-document-led-tdd/SKILL.md` are one inode
 (`344954133`, links 2, `cmp` 0).
 
+**Where the shared skills actually live** (checked 2026-11-29 by scanning the
+whole home directory for the inode — `stat` link counts alone do not prove a
+set is complete, because a name can be unreachable by `find`):
+
+gdltdd — inode `341913160`, **7 names**, all present:
+
+```
+~/gits/gl-center/knowledge/gleam-document-led-tdd.SKILL.md      (canonical)
+~/.workbuddy/skills/gleam-document-led-tdd/SKILL.md
+~/.trae/skills/gleam-document-led-tdd/SKILL.md
+~/.trae/skills/gleam-document-led-tdd/gleam-document-led-tdd.SKILL.md
+~/.trae/skills/gl-center/gleam-document-led-tdd.SKILL.md
+~/.trae-cn/worktrees/gl-center/knowledge/gleam-document-led-tdd.SKILL.md
+~/.trae-cn/worktrees/gl-center/gleam-document-led-tdd.SKILL.md
+```
+
+rdltdd — inode `344954133`, **3 names**, all present:
+
+```
+~/gits/gl-center/knowledge/rust-document-led-tdd.SKILL.md         (canonical)
+~/.workbuddy/skills/rust-document-led-tdd/SKILL.md
+~/gits/hub/tools_ai/yourPetLovesYourEyes/.workbuddy/skills/rust-document-led-tdd/SKILL.md
+```
+
+Owner ruling, 2026-11-29: *"perhaps, workbuddy is enough"*. The Rust skill is
+therefore linked into **WorkBuddy only** — the WorkBuddy skill root plus the
+one Rust project that needs it. The Trae / Trae-CN mirrors were created first
+and then removed; the Gleam skill keeps its Trae names because they predate
+the ruling and other AIs already read them.
+
 What the port keeps: the order (doc → skeleton → compiler gap list →
 walk-backwards → RED → fill one body → GREEN) and the carried rulings — the
 three questions (R47), warnings-are-not-expected (R48), the skeleton review
