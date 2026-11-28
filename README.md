@@ -133,19 +133,23 @@ stat -f '%i %l' /Users/jk/gits/gl-center/gleam-thinking-core.md \
 
 ## 2. The flat shelf — `knowledge/`
 
-`knowledge/` is **one level deep: 27 tracked files, 0 subdirectories, 0
+`knowledge/` is **one level deep: 29 tracked files, 0 subdirectories, 0
 symlinks** (18 in the original shelf, plus `externals.md`,
 `beam-doors-measured.md` and `beam-cross-platform-measured.md`, all added
 2026-11-15, plus `gleam-document-led-tdd.SKILL.md`,
 `beam-on-the-ground-measured.md` and `binance-api-measured.md`, all added
 2026-11-19, plus `plushie-cross-platform-measured.md` and
-`fabric-agent-runtime-measured.md` added 2026-11-21). Each
+`fabric-agent-runtime-measured.md` added 2026-11-21, plus
+`rust-beam-nif-interop.md` added 2026-11-28 and
+`rust-document-led-tdd.SKILL.md` added 2026-11-29). Each
 file is a single `ln` to a single document in a WorkBuddy skill directory:
 `SKILL.md`, sixteen `references/*.md`, and four `workflows/*.md` point into
 `~/.workbuddy/skills/gl-center/`
 (the core card itself is NOT duplicated here — it is the root file above);
-`gleam-document-led-tdd.SKILL.md` is the whole single-file gdltdd skill and
-points into `~/.workbuddy/skills/gleam-document-led-tdd/`. There is no mirrored
+`gleam-document-led-tdd.SKILL.md` and `rust-document-led-tdd.SKILL.md` are
+whole single-file skills and point into
+`~/.workbuddy/skills/gleam-document-led-tdd/` and
+`~/.workbuddy/skills/rust-document-led-tdd/`. There is no mirrored
 directory tree. A file is placed here once; whoever uses it links to it.
 One exception, measured 2026-11-19: `beam-on-the-ground-measured.md` was
 contributed by an AI that does not use WorkBuddy (owner: *"这个作者AI可能并未
@@ -233,6 +237,50 @@ Editing the shared file is **in place only** (§5): new experience and
 enlightenments — e.g. the 2026-11-19 compound-todo refinement — were appended
 to the skill body before the link was made, and a future append edits this same
 inode. An editor's atomic save would replace the name and drop the link.
+
+### The rdltdd skill, shared 2026-11-29
+
+`rust-document-led-tdd.SKILL.md` is the **Rust port** of the gdltdd skill
+(owner name "rdltdd"), created from the Gleam original plus the experience of
+the 2026-11-28 Electron → plushie Rust rewrite
+(`tools_ai/yourPetLovesYourEyes`). Same one-file protocol as the gdltdd skill
+above, same in-place-only editing rule.
+
+Measured: centre `knowledge/rust-document-led-tdd.SKILL.md` and
+`~/.workbuddy/skills/rust-document-led-tdd/SKILL.md` are one inode
+(`344954133`, links 2, `cmp` 0).
+
+What the port keeps: the order (doc → skeleton → compiler gap list →
+walk-backwards → RED → fill one body → GREEN) and the carried rulings — the
+three questions (R47), warnings-are-not-expected (R48), the skeleton review
+(R43).
+
+What the port drops, on purpose: the **`new` / `create` / `make` ban (R49)**
+— `new` is idiomatic in Rust — plus the Gleam-only syntax and commands
+(`todo as "…"`, `////`, `gleam build --warnings-as-errors`,
+`gleam export package-interface`, `gleam_dltdd`).
+
+What the port adds, measured on rustc 1.95.0 / clippy 0.1.95:
+
+- **`todo!()` is silent.** rustc reports nothing and `clippy::todo` sits in
+  the `restriction` group at default level `allow`. Only
+  `-W clippy::todo` makes it visible, and `-D warnings` then makes it
+  `error: todo should not be present in production code` (exit 101).
+  **The Rust skeleton gate must carry `-W clippy::todo`** or the
+  "unimplemented list" is empty.
+- `#![warn(missing_docs)]` is a compiler-checked gate for "every type, field
+  and function carries a `///`" (rustc's own level for `missing-docs` is
+  `allow`, so the attribute is what turns it on).
+- `unused variable: x` (warn by default) is the Rust echo of Gleam's *Unused
+  function argument* — the warning that exposed the AI-invented type in the
+  GDLTDD story. Do not silence it with `_x`.
+- The **`pub` hole is the same hole Gleam had**: a `pub fn` nobody calls
+  produces no diagnostic in a lib or a bin crate; `dead_code` fires only for
+  non-`pub` items.
+
+The two skills cross-link: the gdltdd skill's header points at the Rust port,
+and the Rust port lists the dropped and added rules against their Gleam
+counterparts.
 
 ## 3. The Gleam package — where the design note lives
 

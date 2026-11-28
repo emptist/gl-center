@@ -1,6 +1,6 @@
 ---
 name: gleam-document-led-tdd
-description: This skill should be used when building, reworking, or auditing a Gleam module whose design must be settled before any working body exists — in-code module docs, typed `todo` skeletons, compiler-driven gap discovery, unit tests, then bodies. Trigger on 文档领先的TDD / 先写文档和空架子 / 把设计搞对 / Gleam module design, or whenever bodies, tests or language-syntax probes are being written before the type relations are fixed, or when asked to check whether a Gleam project followed document-led TDD.
+description: This skill should be used when building, reworking, or auditing a Gleam module whose design must be settled before any working body exists — in-code module docs, typed `todo` skeletons, compiler-driven gap discovery, unit tests, then bodies. Trigger on 文档领先的TDD / 先写文档和空架子 / 把设计搞对 / Gleam module design, or whenever bodies, tests or language-syntax probes are being written before the type relations are fixed, or when asked to check whether a Gleam project followed document-led TDD. For a Rust project use `rust-document-led-tdd` instead.
 agent_created: true
 ---
 
@@ -9,6 +9,28 @@ agent_created: true
 Settle the design in code comments and type relations before writing a single
 working line. A skeleton with every relation in place IS the design; a body
 written before it is a guess.
+
+## Rust projects: use the Rust port
+
+**`rust-document-led-tdd`** is this skill ported to Rust (shared 2026-11-29).
+Canonical file:
+`/Users/jk/gits/gl-center/knowledge/rust-document-led-tdd.SKILL.md`, installed
+as `~/.workbuddy/skills/rust-document-led-tdd/SKILL.md` (one inode, hard
+link — edit the canonical file in place).
+
+It keeps the method (doc → skeleton → compiler gap list → walk-backwards →
+RED → fill one body → GREEN) and the carried rulings (the three questions
+R47, the warnings-are-not-expected R48, the skeleton review R43). It drops
+the Gleam-only rules — **the `new` / `create` / `make` ban (R49) does not
+transfer: `new` is idiomatic in Rust** — and it drops the Gleam-only
+commands (`todo as "…"`, `////`, `gleam build --warnings-as-errors`,
+`gleam export package-interface`, `gleam_dltdd`).
+
+One Rust-only fact changes the method's mechanics, measured 2026-11-29 on
+rustc 1.95.0: **`todo!()` produces no diagnostic by default** (clippy's
+`clippy::todo` sits in the `restriction` group at default level `allow`), so
+the Rust skeleton gate must carry `-W clippy::todo` or the "unimplemented
+list" is empty. See the Rust skill for the full delta and the gate table.
 
 ## The order
 
