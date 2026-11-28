@@ -211,7 +211,8 @@ holding `todo!()`. It does not exist. Until it does, audit by hand.
 
 `tools_ai/yourPetLovesYourEyes`: an Electron app rewritten in Rust on the
 plushie SDK. 100 tests green, `cargo clippy --all-targets -- -D warnings`
-clean. What transfers:
+clean. **All file paths in this section are relative to that repository.**
+What transfers:
 
 ### 1. The compiler catches more gaps, and still cannot see intent
 

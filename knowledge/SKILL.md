@@ -47,6 +47,15 @@ there and verify with
 `cmp ~/.workbuddy/skills/gl-center/references/gleam-core.md /Users/jk/gits/hub/tools_ib/glibe/docs/gleam-thinking-core-to-memory.md`.
 Never edit the mirror alone, and never let the two drift.
 
+**SELF-SUFFICIENT FILES (owner 2026-11-29, verbatim).** *"AIs are not good
+at tracing changes, unless at the moment they are required to do so, since
+they are designed to have no real memory."* So a shared file must carry the
+facts **at the moment it is read**: never write "see the previous round / see
+the git log / as discussed" into a file another AI will read later — write the
+fact itself. Daily memory logs are drafts; anything that must outlive the
+session goes into the canonical file, edited in place (one inode → every link
+reads the current version, which is precisely why hard links and not copies).
+
 <essential_principles>
 ## The compiler is the verifier
 
@@ -195,6 +204,9 @@ packages with their hex versions.
 
 **Also in `references/`:**
 
+- `ai-gleam-beam-workflow.md` — the AI Gleam+BEAM project workflow: PDCA,
+  the two-plan-skill comparison table, and the GDLTDD skill document URL.
+  Canonical: `/Users/jk/gits/gl-center/AI-GLEAM-BEAM-WORKFLOW.md`.
 - `syntax-basics.md` — the language's surface syntax
 - `pattern-matching.md` — patterns, guards, alternatives
 - `custom-types.md` — records, constructors, opaque types

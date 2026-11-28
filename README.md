@@ -15,6 +15,7 @@ Owner rulings 2026-11-13, verbatim:
 > owner 2026-11-26 给出的 6 条长期要求，按原话要点落盘。第 3 条原文 `sill` 是
 > `skill` 的打字错误。前面 2026-11-13 的三条逐字裁定与本节不冲突：前者定义
 > "一个文件、一个硬链接"的协议，本节定义 AI 应遵循的工作规则。
+> 第 7 条是 owner 2026-11-29 追加的。
 
 1. **用户新项目将会恪守 Gleam+BEAM，是 30 年编程实践的最终选择。**
    glibe 已记录的逐字是"我用了几十年时间，从Smalltalk出发，归宿到BEAM，
@@ -78,6 +79,25 @@ Owner rulings 2026-11-13, verbatim:
    `tools_ib/glibe/.workbuddy/memory/2026-11-23.md:127-139`；
    glibe 2026-11-26 对 try_plushie 的 issue 报告写在 glibe 侧
    （`docs/ISSUE-2026-11-26-gui-rewrite.md`），尚不是对 try_plushie 代码的改动授权。
+
+7. **AI 不会追踪变更历史——除非那一刻正被要求去追；所以共享文件必须在"当下"自足。**
+   业主原话（2026-11-29，逐字）：*"as long as it is HARD linked to needed places,
+   there are no problem for now. AIs are not good at tracing changes, unless at
+   the moment they are required to do so, since they are designed to have no
+   real memory."*
+   这条解释了第 4 条为什么必须是**硬链接**而不是副本：硬链接只有一个 inode，
+   AI 读到的永远是**当前**版本，它不需要知道"这文件改过没有"；副本则各说各话。
+   **操作后果（三条）**：
+   - 共享文件里不许出现"见上一轮 / 见 git log / 如前所述"这类**需要追溯才能读懂**
+     的句子。写文件的人必须把**事实本身**写进文件。例：gdltdd skill 末尾的
+     "Citation status, checked 2026-11-29" 对照表，把"路径已漂移"变成当下可读的
+     事实，而不是留给下一个读者去查历史。
+   - `.workbuddy/memory/YYYY-MM-DD.md` 是**草稿**，不是事实来源。跨会话要用的
+     结论必须落进 canonical 文件（§2/§4b/§5 的 in-place 追加）。
+   - 新写一个 skill 或文档时，**读者只有这一个文件**：文件必须自带来源、日期、
+     实测环境，以及"哪些结论还没测"。rdltdd skill 照这条写：开头就写明
+     "port of GDLTDD" 与 "measured on rustc 1.95.0"，结尾留
+     "To be filled in as development reaches them"。
 
 ---
 
