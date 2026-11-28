@@ -66,6 +66,71 @@ BEAM 进程和 Rust 进程**通过 stdin/stdout 传字节**，用 MessagePack / 
 
 `erl_nif.h` + `@external(erlang, ..., "nif")` 调。能用但**别碰**——手动 term 编解码、手动 NIF 资源管理，容易崩。rustler 就是为了解决这个问题才写的。
 
+### 路径 D：任何 C ABI 语言 → Rust 胶水 → rustler NIF（终极包络）
+
+rustler 只认 Rust crate，不认 C 头文件。但 Rust 能通过 `extern "C"` / `#[no_mangle]` 暴露 C ABI，也能通过 `bindgen` / `libloading` 加载任何动态库。所以整条链可以拉得很长：
+
+```
+ Go (cgo)     Zig (export fn)   Nim {.export.}   Swift (CLibrary)   C++ (extern "C")
+     │              │                 │               │                  │
+     └──────────────┴────────┬────────┴───────────────┴──────────────────┘
+                             │  产出 C ABI / .so / .dylib
+                             ▼
+                    Rust 胶水层 (FFI safe 包装)
+                             │  rustler::nif 宏自动 term 编解码
+                             ▼
+                     rustler NIF (.so/.dylib)
+                             │  gleam_erlang @external(erlang, ...)
+                             ▼
+                      BEAM VM (Gleam / Elixir / Erlang)
+```
+
+Rust 这层胶水干三件事：
+1. **内存安全边界** — 把裸指针、生命周期、线程不安全的 C API 包成 Rust safe struct
+2. **类型适配** — C 类型（`int*`, `char*`, `void*`）↔ Rust 类型（`i32`, `String`, `Option<T>`）↔ BEAM term
+3. **资源管理** — 用 `rustler::ResourceArc` 包裹外部句柄，让 BEAM GC 管生命周期
+
+例子：把一个 Go 写的图片压缩库（通过 cgo 产出 `.dylib`）包成 NIF：
+
+```rust
+// go_image_nif/src/lib.rs — Rust 胶水层
+use rustler::{Binary, NifResult, Env};
+use std::ffi::CString;
+
+// 链接 Go 产出的 dylib（cgo -buildmode=c-shared）
+#[link(name = "goimg")]
+extern "C" {
+    fn compress_go(input: *const u8, input_len: usize, output: *mut u8, output_cap: usize) -> i64;
+}
+
+#[rustler::nif]
+fn compress<'env>(env: Env<'env>, input: Binary<'env>) -> NifResult<Binary<'env>> {
+    let cap = input.len() / 2; // 压缩后大约一半
+    let mut out = vec![0u8; cap];
+    let written = unsafe {
+        compress_go(input.as_slice().as_ptr(), input.len(), out.as_mut_ptr(), cap)
+    };
+    if written < 0 {
+        return Err(rustler::Error::Term(Box::new("compress failed")));
+    }
+    out.truncate(written as usize);
+    Ok(Binary::from_bytes(env, &out))
+}
+
+rustler::init!("Elixir.GoImageNif", [compress]);
+```
+
+Gleam 侧零感知：
+
+```gleam
+@external(erlang, "Elixir.GoImageNif", "compress")
+pub fn compress(input: BitArray) -> BitArray
+```
+
+**这意味着什么？** Gleam 能用到的库生态不再只限于 hex.pm + crates.io——**任何能产出 C ABI 的语言写的库，都能进**。BEAM 的 actor 模型 + OTP 容错 + 几乎无限的系统级库包络，这是真的全栈了。
+
+风险提示：胶水层要小心内存泄漏（外部库分配的内存谁 free？）、线程模型（Go runtime 和 BEAM scheduler 互操作会不会死锁？）、ABI 稳定性（Go 升级 cgo 产出的符号会不会变？）。这些都在 Rust 胶水层里集中处理，不泄漏到上层 Gleam。
+
 ---
 
 ## 3. 例子：把 `tray-icon` 包成 BEAM NIF
