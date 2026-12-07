@@ -17,9 +17,10 @@ implement, so the gap list is free and exact.
 Method source: `gleam-document-led-tdd` (GDLTDD), canonical at
 `/Users/jk/gits/gl-center/knowledge/gleam-document-led-tdd.SKILL.md`.
 Canonical for this port: `/Users/jk/gits/gl-center/knowledge/swift-document-led-tdd.SKILL.md`
-(hard links: `tools_ib/sib/docs/SDLTDD.md`,
-`tools_ai/yourPetLovesYourEyes/docs/SWIFT-GDLTDD.md`,
-`~/.workbuddy/skills/swift-document-led-tdd/SKILL.md`). Edit in place only.
+(hard links: `~/.workbuddy/skills/swift-document-led-tdd/SKILL.md`,
+`tools_ib/sib/.workbuddy/skills/swift-document-led-tdd/SKILL.md`,
+`tools_ib/sib/docs/SDLTDD.md`,
+`tools_ai/yourPetLovesYourEyes/docs/SWIFT-GDLTDD.md`). Edit in place only.
 
 ## The order
 
