@@ -477,17 +477,41 @@ counterparts.
 
 `swift-document-led-tdd.SKILL.md` is the **Swift port** (owner name "SDLTDD"),
 promoted from the draft in `tools_ai/yourPetLovesYourEyes/docs/SWIFT-GDLTDD.md`.
-Its load-bearing addition is §2b: in Swift, POP protocol refinement lets an
-AI write `protocol Broker` + `protocol BinanceBroker: Broker` /
-`protocol IBBroker: Broker` without collapsing every venue into one big
-abstraction. That is why SDLTDD is more practical than Gleam DLTDD for an
-OOP-trained author. The Gleam ruling still stands — in Gleam, create a
-standalone type per broker, no `Broker` module.
+Its load-bearing idea: in Swift, POP protocol refinement lets an AI write
+`protocol Broker` + `protocol BinanceBroker: Broker` / `protocol IBBroker:
+Broker` without collapsing every venue into one big abstraction. That is why
+SDLTDD is more practical than Gleam DLTDD for an OOP-trained author. The
+Gleam ruling still stands — in Gleam, create a standalone type per broker, no
+`Broker` module.
 
 Canonical: `knowledge/swift-document-led-tdd.SKILL.md`, hard-linked into
-`tools_ai/yourPetLovesYourEyes/docs/SWIFT-GDLTDD.md` and
-`tools_ib/sib/docs/SDLTDD.md` (one inode, no symlink). In-place-only editing
-applies, as with gdltdd and rdltdd.
+`tools_ai/yourPetLovesYourEyes/docs/SWIFT-GDLTDD.md`,
+`tools_ib/sib/docs/SDLTDD.md`,
+`~/.workbuddy/skills/swift-document-led-tdd/SKILL.md` and
+`tools_ib/sib/.workbuddy/skills/swift-document-led-tdd/SKILL.md` — one inode
+(`347444408`, links 5), no symlink. In-place-only editing applies, as with
+gdltdd and rdltdd.
+
+The third draft was **rewritten from scratch** after review (owner: *"the
+SDLTDD.md is not like a SKILL at all, it's like a plot of a research report
+and it may contain errors"*). The rewrite is a real skill: front matter with
+trigger conditions, the order, the three questions (R47), the skeleton review
+(R43), shape tests, Swift-specific guardrails, gates, an audit checklist, and
+a "what does not transfer from GDLTDD" table. The research-report furniture
+(lineage sections, evidence-grade markers, retired-draft notes) is gone.
+
+Two claims from the earlier drafts were **measured false** and are now
+corrected in the skill (Apple Swift 6.4.2, swift-format 6.4.4):
+
+- **"unused parameter warns"** — Swift does **not** warn for unused function
+  parameters, unused stored properties, unused `private` members or unused
+  `internal` declarations; only unused *local* bindings warn (`#NoUsage`).
+  The Rust/Gleam "unused argument" signal does not transfer, so the skill
+  states it explicitly and leans on conformance errors instead.
+- **`swift format` is not third-party** — it ships in the toolchain
+  (`swift format lint --strict --recursive`; plain `lint` exits 0 on
+  findings, `--strict` exits 1).
+
 
 ## 3. The Gleam package — where the design note lives
 
