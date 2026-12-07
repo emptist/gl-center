@@ -473,6 +473,22 @@ The two skills cross-link: the gdltdd skill's header points at the Rust port,
 and the Rust port lists the dropped and added rules against their Gleam
 counterparts.
 
+### The sdltdd skill, shared 2026-12-08
+
+`swift-document-led-tdd.SKILL.md` is the **Swift port** (owner name "SDLTDD"),
+promoted from the draft in `tools_ai/yourPetLovesYourEyes/docs/SWIFT-GDLTDD.md`.
+Its load-bearing addition is §2b: in Swift, POP protocol refinement lets an
+AI write `protocol Broker` + `protocol BinanceBroker: Broker` /
+`protocol IBBroker: Broker` without collapsing every venue into one big
+abstraction. That is why SDLTDD is more practical than Gleam DLTDD for an
+OOP-trained author. The Gleam ruling still stands — in Gleam, create a
+standalone type per broker, no `Broker` module.
+
+Canonical: `knowledge/swift-document-led-tdd.SKILL.md`, hard-linked into
+`tools_ai/yourPetLovesYourEyes/docs/SWIFT-GDLTDD.md` and
+`tools_ib/sib/docs/SDLTDD.md` (one inode, no symlink). In-place-only editing
+applies, as with gdltdd and rdltdd.
+
 ## 3. The Gleam package — where the design note lives
 
 `gleam.toml` (`name = "gleam_language"`, `target = "erlang"`),
