@@ -20,8 +20,8 @@
 
 ## 0. The answer, in the owner's terms
 
-**The language question and the framework question have different answers, and conflating
-them is what produced every wrong intermediate conclusion in this file's history.**
+**The language question and the framework question have different answers**, and conflating
+them is what produced every wrong intermediate conclusion here.
 
 **For the GUI layer, on Apple: plushie still wins — but for a narrower reason than it first
 looks.** `[实测]` The capability that made plushie look irreplaceable is its **headless
@@ -41,8 +41,6 @@ field — it always needs a new value — while a Swift `struct` with `var` upda
 That is not a style preference; on BEAM a record update copies the whole tuple. See
 `value-update-semantics-measured.md` and §4.5.
 
-**The three options, with measured trade-offs: §5.**
-
 ---
 
 ## 1. What plushie actually is (measured)
@@ -60,7 +58,7 @@ or `@external` references:
 | `plushie/tree.gleam` | 1737 | node tree + **`diff` → `PatchOp`** |
 
 `[实测]` Total binding surface: **37,619 lines across 116 modules** (every widget, theme,
-animation, sensor, and the headless-testing harness).
+animation, sensor, and the testing harness).
 
 `[实测]` The architecture is **a language-agnostic renderer process + a per-language SDK**:
 `plushie-rust` is *"Native GUI renderer driven by **a wire protocol over stdin/stdout**"*,
@@ -79,15 +77,45 @@ renderer binary — no Rust toolchain needed, since the renderer ships prebuilt 
 
 `[实测]` Exhaustive search:
 
-| search | query | result |
-|---|---|---|
-| code, official org | `"plushie" org:plushie-ui` | 1768 hits — **Elixir / Gleam / TypeScript / Python / Rust only** |
-| code, all of GitHub | `"plushie" language:swift` | 51 hits — **all word-boundary noise** (`PublicPupper`, `FlushyPrize`…). Zero protocol hits |
-| code, all of GitHub | `"plushie_renderer" OR "plushie-renderer" OR "plushie_ffi" language:swift` | **0** |
-| repositories | `plushie swift in:name,description` | **0** |
+`[实测]` Four searches, all zero: code in the official org (`"plushie" org:plushie-ui` →
+1768 hits, none Swift); code globally by language (`"plushie" language:swift` → 51 hits, all
+word-boundary noise — `PublicPupper`, `FlushyPrize`…); code by protocol identifier
+(`"plushie_ffi" language:swift` → 0); and repositories (`plushie swift in:name,description` → 0).
 
-`[实测]` The official site lists exactly six languages: **Elixir, Gleam, Python, Ruby, Rust,
-TypeScript**. No Swift, and no "planned" mention.
+`[实测]` The official site lists exactly six languages — **Elixir, Gleam, Python, Ruby, Rust,
+TypeScript**. No Swift, no "planned" mention.
+
+### 1.2b Apple has its own ready-made equivalent
+
+`[推断]` A claim made earlier in this investigation — *"plushie's renderer is the only
+ready-made implementation of rendered-tree query + event injection"* — was **wrong**, and the
+owner asked for it checked rather than argued. It is: **Apple ships the equivalent.**
+
+`[外部]` **XCUITest on macOS** runs on the host Mac with no simulator
+(`xcodebuild test -destination 'platform=macOS'`), uses the same accessibility-identifier
+locator strategy as iOS, and `XCUIElementQuery` finds elements by identifier, role and label.
+GitHub-hosted macOS runners are interactive sessions, so it runs in CI. `[源码]` The C APIs are
+in the SDK too: `AXUIElement` and `CGEvent`.
+
+`[实测]` **Verified in the chart case.** A chart draws N candles inside ONE `NSView`, so the
+accessibility system would see only that view. Apple's documented pattern
+(`NSAccessibilityElement.h`) is to vend one element per interactive shape — *"if a single
+NSView subclass draws 4 buttons, it would vend 4 NSAccessibilityElements as
+accessibilityChildren"*. `bar-stream-chart-swift` does exactly that, and **39 tests are
+green**: one element per shape; findable by **identifier**, by **role** (`.button`) and by
+**label** (the OHLC tooltip); the accessibility frame is in screen coordinates; a click at a
+shape's centre selects **that** shape; a click on empty space selects nothing.
+
+`[实测]` Two environment facts: **`NSApp`'s event queue is global**, so event-injection tests
+must be **serialized**; and **a unit-test process cannot become an active app**
+(`NSApp.isActive == false`), so AppKit never delivers mouse events to it. The tests therefore
+route the event through AppKit's own hit testing and hand it to the hit view; a real app and
+XCUITest are not subject to this.
+
+`[推断]` So the rendered-tree query + event-injection surface plushie offers is **also
+available natively on Apple** — plushie's renderer is **one implementation among several**. The
+one thing it has that the native path does not is being **language-agnostic**, which stops
+mattering on an Apple-only project.
 
 ### 1.3 The headless test surface is renderer-side, not SDK-side
 
@@ -101,9 +129,8 @@ use plushie's testability" into "Swift can".
 - `handle_interact` — resolves a selector to a widget, then synthesises the event: `click`,
   `type_text`, `submit`, `toggle`, `select`, `slide`, `press`, `release`, `type_key`, `paste`,
   `scroll`, `sort`, `pane_focus_cycle`, `canvas_press/release/move`, `click_element`,
-  `focus_element`.
+  `focus_element`; plus canvas hit-testing.
 - `handle_tree_hash` — the canonical tree hash.
-- Canvas hit-testing for `canvas_press` / `click_element`.
 
 `[源码]` The Gleam SDK confirms it is a wrapper: `plushie/testing/renderer.gleam` sends
 **exactly three** message types — `"query"`, `"interact"`, `"tree_hash"`. The 540-line
@@ -113,16 +140,14 @@ lines) defines backend capabilities; `testing/backend/session_backend.gleam` (30
 **real renderer process**).
 
 `[实测]` **Proved from Swift, with no plushie SDK in the project**
-(`github.com/emptist/plushie-swift-probe`, section 6 of the probe):
+(`github.com/emptist/plushie-swift-probe`):
 
-| operation | result |
-|---|---|
-| `query` target=`find`, selector `{by:"id", value:"root/column/button"}` | returns that node, `type == "button"` |
-| `query` target=`find`, selector `{by:"text", value:"hello from swift"}` | returns `root/column/label` |
-| `interact` action=`click`, selector `{by:"id", …}` | returns an event with `family == "click"`, `id == "root/column/button"` — synthesised **by the renderer**, routed through the real widget path |
-| `tree_hash` | non-empty canonical hash (`43014a22acd7874f…`) |
+`query` find-by-id returns that node (`type == "button"`); find-by-text returns
+`root/column/label`; `interact` click returns an event with `family == "click"` and the
+selected widget's id — synthesised **by the renderer**, routed through the real widget path;
+and `tree_hash` returns a non-empty canonical hash (`43014a22acd7874f…`).
 
-`[推断]` **The testability travels with the renderer, and any language can drive it.**
+`[推断]` **The testability travels with the renderer; any language can drive it.**
 
 ### 1.4 The incremental-drawing primitive
 
@@ -157,27 +182,22 @@ emits removals → updates → insertions, and a unit test locks the ordering in
 
 `[实测]` Each of these cost real debugging time; each would bite any AI writing a Swift client.
 
-1. **Foundation's `Pipe` buffers 64 KiB.** `read(upToCount:)` on the reading end does not
-   return until the buffer fills or the writer closes — a renderer that sends a 635-byte
-   `hello` and then waits looks like it sent *nothing*. Fix: `readabilityHandler`.
-2. **`try?` flattens the double optional.** `if let x = try? f(), let x` is a compile error;
-   `if let x = try? f()` gives a **non-optional** `x`.
-3. **Capturing a mutable local in a `@Sendable` closure is a data race.** Under
-   `-strict-concurrency=complete` it is a hard error. Fix: a `final class` with a lock
-   (`@unchecked Sendable`).
-4. **CoreFoundation is Apple-only.** `CFBooleanGetTypeID` fails to compile on Linux. The
-   portable discriminator for `Bool` vs `Int` in `JSONSerialization` output is the **dynamic
-   type name** (`__NSCFBoolean` on Darwin). And the check must come **before** the numeric
-   branch — an `as? Bool` cast succeeds for the integers `0` and `1`, so JSON numbers were
-   being parsed as booleans.
-5. **`fflush(stdout)` is not concurrency-safe** under the Swift 6 language mode. Write to
-   `FileHandle.standardOutput` instead.
+1. **Foundation's `Pipe` buffers 64 KiB** — `read(upToCount:)` does not return until the buffer
+   fills or the writer closes, so a renderer that sends a 635-byte `hello` and waits looks like
+   it sent *nothing*. Fix: `readabilityHandler`.
+2. **`try?` flattens the double optional** — `if let x = try? f(), let x` is a compile error.
+3. **Capturing a mutable local in a `@Sendable` closure is a data race** — a hard error under
+   `-strict-concurrency=complete`. Fix: a `final class` with a lock (`@unchecked Sendable`).
+4. **CoreFoundation is Apple-only** — `CFBooleanGetTypeID` fails to compile on Linux. The
+   portable `Bool`-vs-`Int` discriminator is the **dynamic type name** (`__NSCFBoolean` on
+   Darwin), and the check must come **before** the numeric branch: an `as? Bool` cast succeeds
+   for the integers `0` and `1`, so JSON numbers were being parsed as booleans.
+5. **`fflush(stdout)` is not concurrency-safe** under the Swift 6 language mode.
 6. **Top-level code in `main.swift` is not implicitly `@MainActor`-isolated** (only code in a
    `@main` type is), so an actor-isolated helper cannot be called from there.
 7. **SwiftPM's sandbox fails on this machine** (`sandbox-exec: sandbox_apply: Operation not
-   permitted`) — SwiftPM builds here need `--disable-sandbox`. Not a language issue, but it
-   will look like "Swift is broken".
-
+   permitted`) — builds here need `--disable-sandbox`. Not a language issue, but it will look
+   like "Swift is broken".
 ---
 
 ## 2. The Swift client — built, and it drives the renderer
@@ -204,7 +224,7 @@ the renderer is a prebuilt Rust binary per platform.
 (macOS-only).**
 
 `[实测]` The Gleam package `bar_stream_chart` 1.2.0 is **1,074 lines, one module, zero
-plushie dependency**, and its own comments state the design constraint the port inherits:
+plushie dependency**. Its own comments state the constraint the port inherits:
 
 > `/// One generated shape, independent of any rendering framework.`
 > `/// The drawing input: one bar, with only the fields the chart consumes. No glib import — the caller converts its own bar into this value.`
@@ -212,15 +232,11 @@ plushie dependency**, and its own comments state the design constraint the port 
 So the chart core is **data and geometry**, and the Swift port is a port of that, not of any
 GUI framework:
 
-| file | contents | GUI framework |
-|---|---|---|
-| `Chart.swift` | types, geometry, `push` / `pushGenerating`, accessors | none |
-| `Shapes.swift` | per-bar shape generation (candle / volume / segments / markers) | none |
-| `Viewport.swift` | viewport, zoom, pan, the affine frame | none |
-| `Axes.swift` | axes + crosshair layers, six-layer assembly | none |
-| `AppKitRenderer.swift` | CoreGraphics drawing, off-screen render, hit testing | **AppKit** |
-| `CanvasRenderer.swift` | the same IR through `GraphicsContext` | **SwiftUI** |
-| `ChartView.swift` | an `NSView` that draws a chart, with hover tracking | **AppKit** |
+The Swift port keeps that split: `Chart.swift`, `Shapes.swift`, `Viewport.swift` and
+`Axes.swift` hold the core with **no GUI framework at all** (only CoreGraphics geometry
+types); `AppKitRenderer.swift` (CoreGraphics drawing, off-screen render, hit testing),
+`CanvasRenderer.swift` (the same IR through SwiftUI `Canvas`) and `ChartView.swift` (an
+`NSView` with hover tracking) are the hosts.
 
 `[实测]` **The two properties that matter are preserved and asserted as tests:**
 
@@ -233,9 +249,8 @@ GUI framework:
   viewport and the pointer.
 
 `[实测]` **Rendering hosts.** The IR renders through **AppKit/CoreGraphics**
-(`ctx.fill(Path(rect))`, `ctx.stroke(path)`, `ctx.draw(Text, at:)`,
-`cg.translateBy`/`cg.scaleBy`) and through **SwiftUI `Canvas`** — the same semantics, both
-measured. `[实测]` Off-screen rendering (`NSBitmapImageRep` + `NSGraphicsContext`) needs **no
+(`ctx.fill`, `ctx.stroke`, `ctx.draw`, `cg.translateBy`/`cg.scaleBy`) and through **SwiftUI
+`Canvas`** — the same semantics, both measured. `[实测]` Off-screen rendering (`NSBitmapImageRep` + `NSGraphicsContext`) needs **no
 window and no window server**, so per-pixel colour assertions run headless — the AppKit
 replacement for a screenshot facility.
 
@@ -247,9 +262,9 @@ boundary points are not lost to rounding — matching `plushie-widget-sdk`'s `hi
 spatial index would be an improvement for *both*, not a differentiator.
 
 `[实测]` **Two semantic details ported deliberately.** `Chart` is **opaque** in the Gleam
-package, so the Swift port keeps its stored properties internal and exposes only
-`count` / `candleShapes` / `bounds` / `latestClose` and friends. And the original's
-`PanLeft` reveals **older** bars (`shift = -step`) — the port's test caught a reversal.
+package, so the Swift port keeps its stored properties internal and exposes only `count` /
+`candleShapes` / `bounds` / `latestClose`. And the original's `PanLeft` reveals **older** bars
+(`shift = -step`) — the port's test caught a reversal.
 
 ---
 
@@ -259,11 +274,11 @@ package, so the Swift port keeps its stored properties internal and exposes only
 
 `[实测]` Same class of AI mistakes, both compilers:
 
-| mistake | Swift | Gleam |
-|---|---|---|
-| `nil` into non-optional | `error: 'nil' cannot initialize specified type 'URLSessionWebSocketTask'` — exact and actionable | n/a (no nulls; `Option` is explicit) |
-| `Int` returned as `String` | `error: cannot convert return expression of type 'Int' to return type 'String'` | same class of error, reported |
-| missing import | `error: Unknown module … No module has been found with the name 'int'` | `error: Unknown type` + `The type 'Dict' is not defined or imported in this module` |
+`nil` into a non-optional → Swift: *"'nil' cannot initialize specified type
+'URLSessionWebSocketTask'"*, exact and actionable; Gleam: n/a (no nulls, `Option` is
+explicit). `Int` returned as `String` → both report it. Missing import → Swift: *"Unknown
+module … No module has been found with the name 'int'"*; Gleam: *"Unknown type"* + *"The type
+`Dict` is not defined or imported in this module"*.
 
 `[实测]` **A real Swift advantage that matters for AI**: Swift's messages carry the *source
 span with a caret under the exact expression*, and the fix is usually visible in the message.
@@ -303,8 +318,7 @@ language:gleam  → total_count: 46
 ```
 
 `[推断]` A model cold-starting on Gleam has 46 anchors and must consult docs for everything —
-which is exactly why this project's Gleam work needed `gl-center` and the gdltdd skill in the
-first place.
+which is why this project's Gleam work needed `gl-center` and the gdltdd skill.
 
 ### 4.4 Boilerplate — measured on the same logic
 
@@ -323,29 +337,26 @@ written sloppily.
 `[推断]` Gleam is more compact for pure data logic; Swift is more verbose but its type system
 makes nullability **explicit and enforced**.
 
+
+
 ### 4.5 Value-update semantics — a difference with a measured price
 
 `[实测]` **Gleam cannot update a field; it always needs a new value. A Swift `struct` with
-`var` updates in place.** `[实测]` In `glibe`, `DataBar` is a **26-field record** and
-`compute_bar` performs **8 record copies per bar**; on BEAM a record update copies the whole
-26-word tuple, so that is **208 words of copying + GC pressure per bar**, measured at
-**27–31×** in isolation (20k and 200k samples, stable and linear).
+`var` updates in place.** In `glibe`, `DataBar` is a **26-field record** and `compute_bar`
+performs **8 record copies per bar**; on BEAM a record update copies the whole 26-word tuple,
+so that is **208 words of copying + GC pressure per bar**, measured at **27–31×** in
+isolation.
 
 `[源码]` The intermediate-state container exists **because the language forces it**: Gleam's
 `Dict` admits only one value type, so per-indicator states must share a fixed-shape tuple that
-each indicator then interprets selectively.
-
-`[推断]` In Swift the whole layer disappears: mutate the struct, no intermediate dict, no
-final assembly, and per-indicator states become real types instead of shared slots.
-`[推断]` Note the same shape in the chart: Gleam's `push_generating` must return
-`#(Chart, GeneratedShapes)` — a new chart *and* new shapes — while Swift's `push` advances a
-`var` chart in place.
+each indicator then interprets selectively. `[推断]` In Swift the whole layer disappears:
+mutate the struct, no intermediate dict, no final assembly, and per-indicator states become
+real types instead of shared slots.
 
 `[实测]` **Boundary kept**: 27–31× is Gleam's isolated upper bound; **no equivalent Swift-side
 timing has been run**, and the zero-copy claim is inferred from the language semantics. Full
 detail, sources and the honest boundary: **`value-update-semantics-measured.md`**.
 
----
 
 ## 5. The three options, with measured trade-offs
 
@@ -354,8 +365,8 @@ with known trade-offs rather than an assumption:
 
 | | **A. Swift app + plushie renderer** | **B. Swift app, native (AppKit)** | **C. Keep plushie (Gleam)** |
 |---|---|---|---|
-| chart core | `[实测]` ours, in Swift (`bar-stream-chart-swift`) | `[实测]` ours, in Swift — same package | `[实测]` ours, in Gleam |
-| rendering host | `[实测]` plushie renderer (Rust/iced), over the wire protocol | `[实测]` **AppKit / CoreGraphics** — the Mac-native path | `[实测]` plushie renderer |
+| chart core | `[实测]` ours, in Swift | `[实测]` ours, in Swift — same package | `[实测]` ours, in Gleam |
+| rendering host | `[实测]` plushie renderer (Rust/iced) over the wire protocol | `[实测]` **AppKit / CoreGraphics** | `[实测]` plushie renderer |
 | incremental draw | `[实测]` Swift diff, validated by the real renderer | `[实测]` Swift diff + per-layer affine group | `[实测]` built in, `insert=1/3/1/3` |
 | headless tree query + event injection | `[实测]` **available** (renderer-side) | `[实测]` **not available** | `[实测]` available |
 | pixel assertions | `[实测]` available | `[实测]` **available** — off-screen render, no window server | `[实测]` available |
@@ -363,16 +374,15 @@ with known trade-offs rather than an assumption:
 | cost of the language boundary | `[实测]` a JSON/MessagePack wire protocol | none | none |
 
 **Which option wins depends on one thing the measurements cannot settle**: **how much of
-plushie's widget layer the real app needs.** A canvas-based chart app needs very little of it
-(A and B are then both cheap); an app with rich native widgets, tables and overlays gets more
-from C than it saves in B.
+plushie's widget layer the real app needs.** A canvas-based chart app needs very little (A and
+B are then both cheap); an app with rich native widgets gets more from C than it saves in B.
 
 ### 5.1 SwiftUI Charts, for completeness
 
-`[实测]` SwiftUI Charts is a real option and covers the *rendering* requirements:
-candlesticks compile and work (`RuleMark` + `BarMark`, `foregroundStyle(c.close >= c.open ?
-.red : .green)` — 涨红跌绿), crosshair hit-testing works (`chartOverlay` +
-`proxy.value(atX:)`), and O(1) auto-scaling works (incremental bounds + `chartYScale`).
+`[实测]` SwiftUI Charts is a real option and covers the *rendering* requirements: candlesticks
+compile and work (`RuleMark` + `BarMark`, `foregroundStyle(c.close >= c.open ? .red : .green)`
+— 涨红跌绿), crosshair hit-testing works (`chartOverlay` + `proxy.value(atX:)`), and O(1)
+auto-scaling works (incremental bounds + `chartYScale`).
 
 `[实测]` What it does **not** give: `Chart(m.candles) { … }` **rebuilds the plot on every body
 evaluation** — that is SwiftUI's declarative semantics, not a missing API — so the
@@ -401,12 +411,10 @@ or newer"*.
 | `try_plushie` | 11294 | 1509 | **0** | 0 | erlang |
 
 `[实测]` **The 126 / 885 / 283 `.erl` files counted at first pass were all inside `build/`
-and `deps/`** — vendored dependencies, not hand-written code. Hand-written Erlang across all
-three repos is essentially **zero**.
-
-`[实测]` **BEAM coupling is shallow**: `gleam/otp` references: **0 files** in all three repos.
-`gen_server`: **0**. The projects are *not* living on OTP supervision trees — they are plain
-Gleam that happens to compile to BEAM.
+and `deps/`** — vendored dependencies. Hand-written Erlang across all three repos is
+essentially **zero**, and **BEAM coupling is shallow**: `gleam/otp` references **0 files**,
+`gen_server` **0**. The projects are plain Gleam that happens to compile to BEAM — not living
+on OTP supervision trees.
 
 `[推断]` Consequences of moving the domain logic to Swift:
 
@@ -416,8 +424,8 @@ Gleam that happens to compile to BEAM.
   server + broadcast, Binance REST/WS, file I/O, paper-trading state, a web server. Swift can
   do all of this natively (Foundation `URLSession`, `Network.framework`) — plausibly *better*,
   since it removes a whole interop layer.
-- **try_plushie is the one that cannot move.** Its value *is* the plushie protocol + renderer.
-  On Swift it becomes a native app, and the "plushie cross-platform" experiment has no subject
+- **try_plushie is the one that cannot move.** Its value *is* the plushie protocol + renderer;
+  on Swift it becomes a native app, and the "plushie cross-platform" experiment has no subject
   left.
 
 ---
@@ -459,32 +467,25 @@ Two claims that were **wrong earlier in this investigation**, now settled:
 
 ## 8. Reproduction — every command in this file
 
-`$P` = `/Users/jk/gits/hub/tools_ib/try_plushie/build/packages/plushie_gleam/src/plushie`.
-
 ```bash
 P=~/gits/hub/tools_ib/try_plushie/build/packages/plushie_gleam/src/plushie
 
 # plushie: 7 repos, 6 SDK languages, no Swift
 curl -sS 'https://api.github.com/orgs/plushie-ui/repos?per_page=100' \
   | grep -oE '"(full_name|description)": "[^"]*"'
-curl -sSL 'https://plushie-ui.github.io/' | grep -oE 'href="#[a-z]+"' | sort -u
 
 # no Swift binding: 3 angles, all zero
-#   "plushie" org:plushie-ui            → 1768 hits, none Swift
-#   "plushie" language:swift           → 51 hits, all word-boundary noise
-#   "plushie_ffi" language:swift       → 0
-#   repos: plushie swift in:name,...   → 0
+#   "plushie" org:plushie-ui          → 1768 hits, none Swift
+#   "plushie" language:swift         → 51 hits, all noise
+#   "plushie_ffi" language:swift     → 0
 
-# protocol core is language-neutral
 grep -cE 'gleam/(erlang|otp)|@external' "$P/protocol.gleam"    # → 0
 grep -n 'pub fn diff' "$P/tree.gleam"                          # → 1154
 
-# the test surface lives in the renderer, not the SDK
 grep -oE '"(query|interact|tree_hash)"' "$P/testing/renderer.gleam" | sort -u
 
-# the Swift artefacts
 cd ~/gits/hub/plushie-swift-probe    && swift test --disable-sandbox   # 15/15
-cd ~/gits/hub/bar-stream-chart-swift && swift test --disable-sandbox   # 33/33
+cd ~/gits/hub/bar-stream-chart-swift && swift test --disable-sandbox   # 39/39
 ```
 
 ---
@@ -494,7 +495,6 @@ cd ~/gits/hub/bar-stream-chart-swift && swift test --disable-sandbox   # 33/33
 - `value-update-semantics-measured.md` — Gleam vs Swift value-update semantics, and the
   27–31× measurement behind `glibe`'s intermediate-state design.
 - `plushie-cross-platform-measured.md` — what plushie's cross-platform story actually is.
-- `fabric-agent-runtime-measured.md` — fabric as a Gleam agent runtime (**separate subject**;
-  nothing in this file is about fabric).
-- `gleam-beam-interop.md`, `gleam-beam-interop-case-study.md` — the BEAM interop layer.
-- `workbuddy-agent-capabilities-measured.md` — what WorkBuddy itself provides.
+- `fabric-agent-runtime-measured.md` — fabric as a Gleam agent runtime (**separate subject**).
+- `gleam-beam-interop.md`, `gleam-beam-interop-case-study.md`, and
+  `workbuddy-agent-capabilities-measured.md`.
