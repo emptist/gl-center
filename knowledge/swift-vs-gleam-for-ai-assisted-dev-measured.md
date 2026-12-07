@@ -1,6 +1,6 @@
 # Swift vs Gleam for business logic + framework design — measured 2026-12-07
 
-> **Question.** *"如果一般业务逻辑和框架设计用 Swift 写，对你和其他 AI 是不是更容易？"*  
+> **Question (owner, 2026-12-08).** *"will Swift be easier for AIs to write correct software?"* — not "which stack is already finished".
 > **Corrected premise** (load-bearing): *"如果你用Swift显然不能用plushie，用AppKit或SwiftUI取代"* — Swift means giving up plushie.  
 > **Corrected scope** (load-bearing): *"你可以不管跨平台，我们聚焦Apple平台"*, *"不管wasm"*.  
 > **Grades**: `[实测]` measured here, re-runnable · `[源码]` source read, location named · `[推断]` inferred from measured facts · `[外部]` third-party, quoted.
@@ -11,11 +11,11 @@
 
 | layer                  | answer                                  | why (measured)                                                                                                                                                                                     |
 | ---------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| GUI on Apple           | `[推断]` **plushie still wins**, narrowly | `[实测]` its headless test surface lives in the **renderer**, so any language gets it — but the widget layer + app runtime are already written: an **avoided-effort** argument, not a capability one |
+| GUI on Apple           | `[推断]` **Swift** for AI-authored correctness | `[实测]` headless test surface lives in the renderer (any language gets it) and native AX + CGEvent is measured cross-process (§1.4); `[实测]` neither `glib` nor `glibe` is done, so "plushie is already written" is not a valid credit. The question is AI correctness, not sunk effort |
 | domain logic           | `[推断]` **Swift**                        | `[实测]` better diagnostics (source span + caret), ~200× training corpus, and **no BEAM capability lost** (0 `gleam/otp`, 0 `gen_server`)                                                            |
 | value-update semantics | `[推断]` **Swift**                        | `[实测]` Gleam cannot update a field → `glibe` needs an intermediate state layer it would not need in Swift (27–31× measured)                                                                        |
 
-`[实测]` The one thing plushie's renderer has that Apple's native path does not: **language-agnostic** — moot on an Apple-only project.
+`[实测]` The one thing plushie's renderer has that Apple's native path does not: **language-agnostic** — moot on an Apple-only project. `[实测]` It is not a "done" advantage that decides this question: `glib` and `glibe` are unfinished; the verdict is about which language an AI can write correctly, not which repo has more lines.
 
 ## 1. What plushie is (measured)
 
@@ -145,7 +145,7 @@ The owner's question: *"now that you have server side swift, and cloud side swif
 | pixel assertions             | `[实测]` available                                  | `[实测]` **available**, headless             | `[实测]` available                  |
 | widgets/app runtime to write | `[实测]` the widget layer, in Swift                 | `[实测]` none                                | `[实测]` none                       |
 
-`[推断]` Which wins depends on **how much of plushie's widget layer the real app needs**: a canvas-based chart app needs very little (A and B both cheap); an app with rich native widgets gets more from C than it saves in B.
+`[推断]` For the actual question — will Swift be easier for AIs to write correct software — **Swift wins**. The differentiator is not widget inventory: it is compiler diagnostics (source span + caret), mutable value semantics (no intermediate-state layer), and a far larger training corpus (§0/§3). Plushie's widget layer is not a finished asset to bank; counting it as a win is an avoided-effort argument, not a correctness argument.
 
 `[实测]` **SwiftUI Charts** covers the *rendering* requirements — candlesticks (`RuleMark`+`BarMark`, `.red`/`.green` 涨红跌绿), crosshair hit-testing (`chartOverlay`+`proxy.value(atX:)`), O(1) auto-scale (incremental bounds + `chartYScale`) — but **rebuilds the plot per body evaluation**, so the "one new bar → one changed mark" property is not free. `[实测]` Two frictions an AI will hit: **`.width()` is not on `RectangleMark`** (it belongs to `BarMark`), and **`onChange(of:initial:_:)` requires macOS 14+** — with `.macOS(.v13)` the build fails with *"'onChange(of:initial:_:)' is only available in macOS 14.0 or newer"*. `[实测]` Fair comparison: plushie has **no** candlestick type either — `plushie/canvas/shape.gleam` (716 lines) is a generic vector API (`circle clip group image interactive interactive_group line linear_gradient path rect rotate rotate_radians scale scale_uniform stroke svg text translate`); the candle recipe is the app's in both worlds.
 
@@ -153,19 +153,21 @@ The owner's question: *"now that you have server side swift, and cloud side swif
 
 ## 5. What would change this verdict
 
-- **plushie growing an official Swift SDK** → Swift viable for the full stack; the widget-layer argument weakens (the wire protocol makes it tractable — nobody has written one).
+- **An official Swift SDK for plushie** → does not change the AI-correctness verdict; it only adds a rendering-host option.
+- **Evidence that BEAM features are actually used** → would reopen the language question (currently 0 `gleam/otp`, 0 `gen_server`).
 - **Accepting weaker tests** (model-level + pixel-level only) → the native AppKit path becomes viable for the chart too.
 - **The chart library shared with a non-GUI target** → keep it language-neutral (a `ChartSpec`-style pure core).
 
-## 6. Three claims that were wrong earlier — settled
+## 6. Four claims that were wrong earlier — settled
 
 | wrong claim                                                  | truth                                                                                                                     |
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
 | *"SwiftUI Charts cannot do charts"*                          | **false** — it can, and well (§4)                                                                                         |
 | *"Swift cannot have plushie's headless testability"*         | **false** — the testability is the renderer's; any language can drive it (§1.3)                                           |
 | *"plushie's renderer is the only ready-made implementation"* | **false** — Apple ships XCUITest / AXUIElement / CGEvent, and a custom-drawn chart can vend accessibility elements (§1.4) |
+| *"plushie wins narrowly because it is done"* | **false** — neither `glib` nor `glibe` is finished; the question is AI-authored correctness, not sunk effort (§0) |
 
-The full reasoning path is in this file's git history (6 owner follow-ups, each recorded in a commit message).
+The full reasoning path is in this file's git history (7 owner follow-ups, each recorded in a commit message).
 
 ## 7. Reproduction
 
