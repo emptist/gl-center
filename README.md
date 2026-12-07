@@ -153,15 +153,23 @@ stat -f '%i %l' /Users/jk/gits/gl-center/gleam-thinking-core.md \
 
 ## 2. The flat shelf — `knowledge/`
 
-`knowledge/` is **one level deep: 29 tracked files, 0 subdirectories, 0
+`knowledge/` is **one level deep: 39 files on disk (29 tracked by git +
+10 added 2026-12-07 and not yet committed), 0 subdirectories, 0
 symlinks** (18 in the original shelf, plus `externals.md`,
 `beam-doors-measured.md` and `beam-cross-platform-measured.md`, all added
 2026-11-15, plus `gleam-document-led-tdd.SKILL.md`,
 `beam-on-the-ground-measured.md` and `binance-api-measured.md`, all added
 2026-11-19, plus `plushie-cross-platform-measured.md` and
 `fabric-agent-runtime-measured.md` added 2026-11-21, plus
-`rust-beam-nif-interop.md` added 2026-11-28 and
-`rust-document-led-tdd.SKILL.md` added 2026-11-29). Each
+`rust-beam-nif-interop.md` added 2026-11-28,
+`rust-document-led-tdd.SKILL.md` added 2026-11-29, plus
+`swift-vs-gleam-for-ai-assisted-dev-measured.md`,
+`hex-pm-connectivity-measured.md`, `gleam-lsp-in-workbuddy-measured.md`,
+`value-update-semantics-measured.md`,
+`workbuddy-agent-capabilities-measured.md`,
+`gleam-beam-interop-case-study.md`, `etf-format-choice-measured.md`,
+`git-commit-workflow.md` and `mob-framework-ecosystem.md` added
+2026-12-07). Eachadded 2026-12-07). Each
 file is a single `ln` to a single document in a WorkBuddy skill directory:
 `SKILL.md`, sixteen `references/*.md`, and four `workflows/*.md` point into
 `~/.workbuddy/skills/gl-center/`
@@ -217,6 +225,139 @@ A sixth contributed doc, added 2026-11-22: `beam-plushie-concurrency-measured.md
 No WorkBuddy counterpart; the producing project's repo is its second name.
 核心决策之一：BEAM 调优放用户级 `~/.zshenv`，不碰项目代码——gl-center
 §5 待办 #1 已关闭。
+
+A seventh contributed doc, added 2026-12-07: `swift-vs-gleam-for-ai-assisted-dev-measured.md`
+(the owner's question *"if general business logic and framework design were done
+in Swift, would it be easier for you and other AIs?"*, answered under the
+owner's corrected premise — **Swift means giving up plushie**, since plushie
+ships 6 SDK languages and **none is Swift**). Measured with commands
+re-runnable from the doc: plushie's renderer is a **separate process speaking a
+wire protocol over stdin/stdout** and the protocol core is language-neutral
+(protocol 52 / encode 571 / decode 2065 / tree 1737 lines, zero BEAM deps), so
+a Swift SDK is *architecturally tractable* — but **a three-angle global GitHub
+search found no Swift binding at all** (official org, all-of-GitHub by
+language, and by protocol identifier → 0 real hits), and the **diff lives in
+the SDK**, not the renderer. **`tree.diff` → ID-keyed `PatchOp` has no SwiftUI
+Charts counterpart** (`Chart` rebuilds its plot per body evaluation; the
+primitive was rebuilt in ~20 lines of Swift to prove it is buildable but then
+owned by the project). **SwiftUI Charts itself is stronger than the first round
+claimed** — candlesticks (`RuleMark`+`BarMark`), crosshair hit-testing
+(`chartOverlay`+`proxy.value(atX:)`) and O(1) auto-scaling (`chartYScale` +
+incremental bounds) all **build and work**; the *rendering* requirements are
+met, the *incremental-diff* one is not, and Swift has no web target while plushie
+does. Swift's diagnostics are better, but its overload dumps are verbose; the
+Gleam namespace footgun is real (`import gleam/dict` + bare `Dict` fails —
+types do not enter the namespace on import, only functions do); the ecosystem
+gap is ~200× (>100-star repos: Swift 8862 vs Gleam 46); and, correcting a
+likely assumption, hand-written Erlang across `glib`/`glibe`/`try_plushie` is
+essentially zero (the 126/885/283 `.erl` files are all vendored under
+`build/`+`deps/`), with **0** `gleam/otp` and **0** `gen_server` references —
+so the BEAM target is **not load-bearing**. Verdict: Swift is the better
+language for AI-assisted **domain logic without a GUI**; for `try_plushie` it
+is the wrong move because the GUI experiment *is* the subject.
+Hard-linked into `tools_ib/try_plushie/docs/swift-vs-gleam-for-ai-assisted-dev-measured.md`
+— same inode `347240194`, links 2, no symlink. No WorkBuddy counterpart; the
+project's `docs/` is its second name.
+
+**Round 2–4 additions to the same file (2026-12-07).** The owner followed up
+three times and each was answered by measurement, not argument:
+
+- *"you can search on github to see if anyone has done some swift for
+  plushie"* → `[实测]` three-angle global search (official org,
+  all-of-GitHub by language, by protocol identifier) → **0 real hits**; the
+  official site lists six SDK languages and Swift is not among them.
+- *"本地不方便做的尝试你可以通过github actions做"* → a Swift client was
+  **built and runs**: `github.com/emptist/plushie-swift-probe`, **21/21
+  probe checks + 15/15 unit tests, green on `ubuntu-latest` and
+  `macos-latest` CI**. It drives the real renderer over the wire protocol
+  (handshake → snapshot → Swift-computed ID-keyed patch → read-back), and
+  the renderer validates Swift's diff end to end. Two findings worth
+  keeping: the renderer requires `update_props`/`replace_node` ops to
+  appear **before** `insert_child` (a rule **absent** from the public
+  wire-protocol reference), and CoreFoundation's `CFBooleanGetTypeID` is
+  Apple-only — using it failed the Linux build outright.
+- *"你可以不管跨平台，我们聚焦Apple平台"* → the cross-platform criterion
+  is dropped, and §2d asks what survives. §2d.6 then found the answer is
+  narrower than expected: **the headless test surface belongs to the
+  renderer, not the SDK** — `[源码]` `plushie-renderer-lib/src/scripting.rs`
+  implements the tree queries, selector resolution, event synthesis and
+  canvas hit-testing, and the SDK's `testing/renderer.gleam` only sends
+  three message types (`query`, `interact`, `tree_hash`). `[实测]` Proved
+  from Swift with **no plushie SDK in the project**: find-by-id,
+  find-by-text, a synthesised click through the real widget path, and the
+  canonical tree hash — 30/30 probe checks, green on Linux and macOS CI.
+  So the case for staying on plushie reduces to "its widget layer and
+  app runtime are already written" — an *avoided-effort* argument, not a
+  *capability* one. §5 was rewritten accordingly, and §2e adds the
+  `bar-stream-chart-swift` port (our own chart core in Swift, 33 tests
+  green, AppKit/CoreGraphics host, macOS-only CI).
+
+> **Link caveat, measured 2026-12-07.** Editing this file through the editor
+> **broke the hard link** — the editor's atomic save replaced the `gl-center`> directory entry, leaving two independent inodes (`347240194` and `347238666`),
+> both with `links 1`. This is exactly the failure mode recorded in §5. Repair:
+> `cp <new> <other>.new && mv <other>.new <other> && ln -f <centre> <other>`,
+> then verify with `stat -f '%i %l'` (not `cmp` — `cmp` cannot tell a copy from a
+> link) **after every edit** to a shared document, not only at creation time.
+
+An eighth contributed doc, added 2026-12-07: `hex-pm-connectivity-measured.md`
+(the owner's *"hex.pm 似乎遭遇了某种 block，太荒唐了"* → characterisation of the
+block). Verdict: **there is no block** — 36/36 API probes, the tarball host,
+and a full reproduction of the original failing scenario (fresh `gleam new`
+project, no manifest, `gleam check`) all succeed, the last in 1.8s. Two
+mechanisms worth keeping: (a) the shell environment injects a local proxy
+`127.0.0.1:58749` and **the gleam binary honours `HTTP_PROXY`/`HTTPS_PROXY`/
+`NO_PROXY`** (verified in the binary's string table), so a hex.pm problem
+inside gleam may be a *proxy* problem; `gleam` has no `--proxy` flag, so the
+env vars are the only lever; (b) a blank `dig +short repo.hex.pm` is a
+**measurement trap** — that host is behind Fastly and resolves correctly
+(`CNAME n.sni.global.fastly.net`), the blank output was an answer-formatting
+artefact, not a DNS block. The original failure is reported as
+**non-reproducible** rather than reverse-engineered into a confident story.
+Hard-linked into `tools_ib/try_plushie/docs/hex-pm-connectivity-measured.md`
+— same inode `347239079`, links 2, no symlink.
+
+
+A tenth contributed doc, added 2026-12-07: `value-update-semantics-measured.md`
+(the owner's observation that **Gleam cannot update a field — it always
+needs a new value — while a Swift `struct` with `var` updates in place**,
+so `glibe`'s "compute indicators into an intermediate state, then load
+into `DataBar`" design would be unnecessary and the code much simpler).
+Turned out to be **more than a style point**: `[实测]` `glibe`'s
+`DataBar` is a 26-field record and `compute_bar` performs **8 record
+copies per bar**; on BEAM a record update copies the whole 26-word
+tuple, so that is **208 words of copying + GC pressure per bar**, and
+the isolated measurement is **27–31×** (20k and 200k samples, stable and
+linear). `[源码]` The reason `glibe` needs an intermediate container at
+all is language-imposed: Gleam's `Dict` admits only one value type, so
+per-indicator states must share a fixed-shape tuple that each indicator
+then interprets selectively. `[推断]` In Swift the whole layer
+disappears — mutate the struct, no intermediate dict, no final assembly,
+and per-indicator states become real Swift types instead of shared
+slots. `[实测]` The honest boundary is kept: 27–31× is Gleam's isolated
+upper bound and **no equivalent Swift-side timing has been run yet**;
+the zero-copy claim is inferred from the language semantics.
+Hard-linked into `tools_ib/try_plushie/docs/value-update-semantics-measured.md`
+— same inode `347274647`, links 2, no symlink. The affected project is
+`glibe`, not `try_plushie`.
+A ninth contributed doc, added 2026-12-07: `gleam-lsp-in-workbuddy-measured.md`
+(using Gleam's LSP to help an AI write correct Gleam). Three scope points the
+owner insisted on are recorded up front: **`gleam lsp` is a subcommand of the
+Gleam compiler binary itself — it is not fabric's, and the two subjects are
+documented separately**; this file is about **driving LSP from WorkBuddy**,
+where the LSP is an agent-callable tool returning structured text, whereas in
+VSCode/Neovim/Helix it serves a human at a screen and gives an agent nothing
+readable — so the *invocation recipes are WorkBuddy-specific* and the §5 table
+marks the other columns as configuration models, not measurements; and the
+measured verdict that the **compiler** is the real safety net (skeleton stage
+= 12 honest diagnostics, shrinking to 0 as bodies were filled; real RED before
+GREEN; 8/8 tests green) while the **LSP** contributes navigation and inventory
+(hover returning the `///` doc comment alongside the signature, symbol
+inventory, cross-file references) and **cannot** propose what code *should* be.
+Also records the measured Gleam AI trap: `import gleam/dict` then bare `Dict`
+fails ("not defined or imported") because **types do not enter the namespace
+on import — only functions do**; `dict.Dict(...)` is required.
+Hard-linked into `tools_ib/try_plushie/docs/gleam-lsp-in-workbuddy-measured.md`
+— same inode `347239116`, links 2, no symlink.
 
 Measured 2026-11-15: `externals.md` had two **byte-identical but separate
 inodes** (centre `339942506`, skill `339942149`, `cmp` 0). `cmp` cannot tell a

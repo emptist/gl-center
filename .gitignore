@@ -1,3 +1,4 @@
 build/
 manifest.toml
 .DS_Store
+.workbuddy/
