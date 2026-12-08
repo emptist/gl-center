@@ -322,8 +322,16 @@ A tenth contributed doc, added 2026-12-07: `value-update-semantics-measured.md`
 needs a new value — while a Swift `struct` with `var` updates in place**,
 so `glibe`'s "compute indicators into an intermediate state, then load
 into `DataBar`" design would be unnecessary and the code much simpler).
-Turned out to be **more than a style point**: `[实测]` `glibe`'s
-`DataBar` is a 26-field record and `compute_bar` performs **8 record
+**Corrected by the owner 2026-12-08**: the framing "Gleam cannot update a
+field" was quoted as a **weakness**; it is a **feature** — *"that is
+feature but not bug, since BEAM is for distributed computing. It is the
+strength of Gleam but not its weakness."* Immutability is what makes BEAM
+concurrency lock-free, race-free and cheap to copy; the owner's own ruling
+archive says so (`glibe/docs/RULINGS.md:1015`, `:5763`, `:5757`). The doc
+now opens with a §0 carrying that correction and reframes itself as a
+**fit statement**, not a defect list: the cost is real for a single-process
+pipeline, the benefit is real for a distributed one. The measurement itself
+stands: `[实测]` `glibe`'s `DataBar` is a 26-field record and `compute_bar` performs **8 record
 copies per bar**; on BEAM a record update copies the whole 26-word
 tuple, so that is **208 words of copying + GC pressure per bar**, and
 the isolated measurement is **27–31×** (20k and 200k samples, stable and
