@@ -217,14 +217,16 @@ Hard-linked into `tools_ib/try_plushie/docs/workbuddy-agent-capabilities-measure
 categories separate: WorkBuddy has these capabilities as an environment, but it
 is not an embeddable Gleam dependency like Fabric.
 
-A sixth contributed doc, added 2026-11-22: `beam-plushie-concurrency-measured.md`
-(BEAM scheduler internals, ERL_AFLAGS tuning +S/+SDcpu/+SDio, macOS 9种 BindType
-实测全 unbound、Linux-only `+sct` 前置要求、glibe/try_plushie/speak_engl
-四项目并发布局实证）。Hard-linked into speak_engl repo root as
-`BEAM_PLUSHIE_CONCURRENCY.md` — same inode `342820968`, links 2, no symlink.
-No WorkBuddy counterpart; the producing project's repo is its second name.
-核心决策之一：BEAM 调优放用户级 `~/.zshenv`，不碰项目代码——gl-center
-§5 待办 #1 已关闭。
+A sixth contributed doc, added 2026-11-22, consolidated 2026-12-10:
+`beam-plushie-concurrency-measured.md` (BEAM scheduler internals, ERL_AFLAGS
+tuning +S/+SDcpu/+SDio, macOS 9 BindType measured all unbound, Linux-only
+`+sct` prerequisite, four-project layout audit, and **§6 the single canonical
+ruling on multi-App vs BEAM processes vs distributed nodes**, with verified
+plushie / Elm / BEAM official quotes). Hard links: this canonical file,
+`~/.workbuddy/skills/gl-center/references/`, plus `try_plushie/docs/` and
+`glibe/docs/` since 2026-12-10 — same inode, no symlink. The earlier claim of
+a `speak_engl` root link was stale; no such file exists.
+核心决策之一：BEAM 调优放用户级 `~/.zshenv`，不碰项目代码——§5 待办 #1 已关闭。
 
 A seventh contributed doc, added 2026-12-07: `swift-vs-gleam-for-ai-assisted-dev-measured.md`
 (the owner's question *"if general business logic and framework design were done

@@ -2,11 +2,11 @@
 
 Canonical name: `/Users/jk/gits/gl-center/knowledge/beam-plushie-concurrency-measured.md`
 
-> **⚠️ Hard-linked into speak_engl repo**: `BEAM_PLUSHIE_CONCURRENCY.md` at
-> `/Users/jk/gits/hub/prog_langs/swift/two_way_com_training/speak_engl/` is a
-> hard link (same inode). Edits here automatically land in the project repo —
-> git push speak_engl preserves this document for every contributor.
-> Both must be on the same filesystem (verified: `/dev/disk3s5`).
+> **⚠️ Hard links (same inode; edits propagate)**: canonical = this file.
+> Existing link: `~/.workbuddy/skills/gl-center/references/beam-plushie-concurrency-measured.md`.
+> Since 2026-12-10 also linked into `try_plushie/docs/` and `glibe/docs/`
+> (verify with `stat -f %i`). All links must stay on one filesystem.
+> The earlier claim of a `speak_engl` root link was stale — no such file exists.
 
 工具链实测：本机 OTP 29.1.2 / ERTS 17.1.1 / Gleam 1.19.2 / 8 逻辑核。
 探针：`/tmp/erlflags_probe`（`gleam run`，exit 0）；`sample` 采样 `beam.smp` 与
@@ -227,6 +227,9 @@ BEAM 侧同刻（`sample` pid 98850）：
 子进程**，1 个 BEAM。日志里 `SOXLBUSDT REST 历史 500 根 · 已逐根 emit` 先于
 `BTCUSDT` —— 两条流真并发。
 
+> `[实测/非官方裁决]` 这是 try_plushie 自己跑出来的**形状**，不是官方文档推荐的
+> 多窗口正解。官方正解见 §6.1/§6.2（一次 `start` + `view` 多 window）。
+
 ---
 
 ## 3. 两者如何配合、如何配置
@@ -278,19 +281,27 @@ NIF 期望 ≤1ms。speak_engl 的做法可作样板：whisper 的两个重 NIF 
 try_plushie 起三 App 是因为要**三套独立的 MVU 循环**（§30 裁决），不是因为
 多窗口。
 
+**官方一手（2026-12-10 直读）**：plushie `composition-patterns.md` 逐字
+"**All windows share the same model, `update`, and `view`. That's the whole
+multi-window story; there is no separate window-manager state.**"；当前版
+`shared-state.html` 逐字 "One app, many windows, real-time updates." 与
+"Each connected renderer gets its own `plushie` runtime ... Each runtime is a
+full Elm loop: its own subscriptions, event coalescing, error isolation."
+⇒ 多 runtime 对应**多 renderer / 多客户端**，不是同进程多窗口。详见 §6。
+
 ---
 
 ## 4. 四项目实证审
 
-### 4.1 try_plushie — ✅ 对
+### 4.1 try_plushie — ⚠️ 机制对、多窗口形状非官方正解（见 §6）
 
 | 做法 | 位置 | 判定 |
 |---|---|---|
-| 三次 `plushie.start` = 三 runtime actor + 三 renderer | `src/try_plushie.gleam:774-793` | **对**。官方 `guides/16-shared-state.md`：「The right shape is N MVU loops, one per user」；每次 start 生成新进程名 + 独立 RestForOne supervisor，进程级真并行 |
+| 三次 `plushie.start` = 三 runtime actor + 三 renderer | `src/try_plushie.gleam:774-793` | **实测有效，但不是官方多窗口正解**。旧引文「The right shape is N MVU loops, one per user」不在当前官方 guide 16（§6.3）；每次 start 确为新进程名 + 独立 RestForOne supervisor，进程级真并行属实。官方多窗口正解见 §6.1 |
 | 每 App 一条 `command.stream` 喂自己的 chart | `src/try_plushie.gleam:191,200` | **对**。tag 唯一，无跨 App 路由 |
 | WS 起在 `process.spawn` 的独立 BEAM 进程 | `src/live_feed.gleam:116` | **对**。官方 async-and-effects：async 在 host BEAM 跑，不在 renderer |
 | REST poll 循环用 `process.sleep(5000)` | `src/live_feed.gleam:126` | **对**。`sleep` 是 receive 超时，不占调度器 |
-| 窗口切换器用 `process.spawn` + 具名 Subject | `src/try_plushie.gleam:784` | **对**。跨 App 通信走 Subject，不共享 model |
+| 窗口切换器用 `process.spawn` + 具名 Subject | `src/try_plushie.gleam:784` | **跨 App 时机制有效，但官方正解不需要它**：多窗口共享 model/update/view，"no separate window-manager state"（§6.1）；它是三 App 带来的自造补偿 |
 
 **唯一的真问题**：poll 周期 **5000ms**（`src/config.gleam:53`）而 1m K 线
 收盘间隔 60000ms —— 轮询频率是 K 线的 12 倍，12 次里有 11 次拉回同一根。
@@ -389,17 +400,90 @@ canvas in this project)" —— 它**产出**形状描述给 plushie 用，但�
    且 Metal GPU 内部不占 BEAM 调度器。除非实测发现 scheduler 休眠导致 latency
    spike，否则不加。
 5. **try_plushie 三 renderer 的 GPU 成本**未量化。三个 wgpu surface 同时在。
-6. **glibe 的并发裁决与 plushie 多 App 形状还没合流** —— glibe 说的是
-   「每个 `Timeframe` 各自活着」，plushie 说的是「N 个 App = N 个 MVU
-   循环」。这两句话**不冲突但也不同层**：`Timeframe` 是 BEAM 进程层，
-   App 实例是 MVU 循环层。合流时需要说清：desk 的 N 个 `Timeframe` =
-   N 个 BEAM 进程，还是 N 个 App 实例？当前 glibe 文档里没写这一句。
+6. ~~**glibe 的并发裁决与 plushie 多 App 形状还没合流**~~ — ✅ 已合流（2026-12-10，§6）。
+   结论：`Timeframe`/数据维度 = BEAM 进程层（必要时跨节点）；App = MVU/session 层，
+   按 model 身份与窗口切分，**不按 broker × instrument × interval 组合数切**。
+   glibe 单 App + publisher 进程、try_plushie 三 App 都归入 §6 的分层裁决。
    （`Timeframe` 之下还有 `YinLeaf`/`YangLeaf` 一层，那是 glib/glibe 自己的
    词汇，与本文档讨论的技术结构无关。）
 
 ---
 
-## 6. 来源索引
+## 6. 多 App / BEAM 进程 / 分布式节点：官方一手裁决与项目实证合流（2026-12-10）
+
+> **为什么要集中在这里**：同一话题此前散落在
+> `try_plushie/plushie-architecture.md` §30–31、
+> `glibe/docs/ISSUE-2026-11-26-gui-rewrite.md` §1–2、
+> `glibe/docs/RULINGS.md:5298-5310,5413-5419,6526-6535`、
+> `glibe/docs/BEAM-RUNTIME-AND-RESOURCE-POLICY.md`。本节是**唯一知识点落点**，
+> 项目文档只保留指针，不再各自重述。证据分级：`[官方]` = 一手 URL 直读；
+> `[实测]` = 本机跑过；`[推断]` = 非官方结论，不得冒充官方。
+
+### 6.1 官方原文（一手，逐字）
+
+| 层 | 官方原文 | 来源 |
+|---|---|---|
+| Elm | "What happens within the Elm program though? It always breaks into three parts: **Model** — the state of your application / **View** — a way to turn your state into HTML / **Update** — a way to update your state based on messages." | `https://guide.elm-lang.org/architecture/` |
+| plushie App | "`plushie.start(app, opts)` builds an OTP `rest_for_one` supervisor ... **Bridge** ... Opens the renderer port ... **Runtime** ... Owns the app model, runs the Elm loop, and talks to the bridge." | `https://hexdocs.pm/plushie_gleam/app-lifecycle.html` |
+| plushie 多窗口 | "`view` returns a `List(Node)` of windows ... **All windows share the same model, `update`, and `view`. That's the whole multi-window story; there is no separate window-manager state.**" | plushie-gleam `docs/reference/composition-patterns.md`（raw GitHub 直读） |
+| plushie 多 renderer | "make the authoritative model live in a single process, and let multiple renderers attach to it over the wire. **One app, many windows, real-time updates.**" / "**Each connected renderer gets its own `plushie` runtime** ... Each runtime is a full Elm loop: its own subscriptions, event coalescing, error isolation. The shared actor only holds the model and broadcasts." | `https://plushie-gleam.hexdocs.pm/shared-state.html` |
+| plushie transport | `session` = "Session identifier for pooled / multiplexed renderers"；`Spawn` = "spawns the renderer as a child process via an Erlang Port"；`Iostream(adapter)` = "enables remote rendering: the Gleam app runs on one machine (server, cloud), the renderer runs on another" | `https://hexdocs.pm/plushie_gleam/configuration.html` |
+| plushie 后台工作 | "`command.task` runs a function on a background process and delivers the return value as an event"；"Both tasks run in parallel"；"Async tasks run in the host BEAM process, not inside the renderer binary" | `https://hexdocs.pm/plushie_gleam/async-and-effects.html` |
+| BEAM 并发 | "Erlang is designed for massive concurrency. Erlang processes are lightweight ... fast to create and terminate"；"A process is created by calling `spawn()`" | `https://www.erlang.org/doc/reference_manual/processes.html` |
+| BEAM 分布式 | "A distributed Erlang system consists of a number of Erlang runtime systems ... called a *node*. Message passing between processes at different nodes ... transparent when pids are used"；"spawn_link(Node, Fun) - Creates a process at a remote node" | `https://www.erlang.org/doc/reference_manual/distributed.html` |
+| BEAM Port | "The Erlang process creating a port is said to be the port owner ... All communication to and from the port must go through the port owner"；"The external program resides in another OS process"；`erlang:ports()` = "all ports on the current node" | `https://www.erlang.org/doc/reference_manual/ports.html` |
+
+### 6.2 三问裁决
+
+1. **多 App 是唯一选择吗？—— 否 `[官方]`**。并发单位是 BEAM 进程/远端进程（BEAM 两行）；plushie 自己给了 `command.task/stream`、多 renderer 多 runtime + shared actor、`session` 复用 renderer、Iostream 远端渲染四条不靠"同机多 App"的路。
+2. **是最佳选择吗？—— 不是普适最佳 `[官方]`**。App 是一个 model + Elm loop，多窗口由 `view` 一次返回（前两行）；计算并行/分布属于 BEAM 进程和节点（BEAM 两行）。**分层才是正解**：计算 → BEAM 进程/节点；App → 按 model 身份/session 切；窗口 → window list；跨机 → transport。
+3. **合理吗？—— try_plushie 的实测形状合理，但不是官方多窗口正解 `[实测]+[官方]`**。三次 start 的两流真并发是实测（§2.3）；官方正解是一次 start + 多 window（§6.1）。推广到多 broker × instrument × interval 时，按组合数起 App 没有官方依据，且与"所有窗口共享 model/update/view"相悖；组合维度应落在 BEAM 进程层。
+
+### 6.3 引证纠错（必须保留）
+
+`try_plushie/plushie-architecture.md:2179-2181` 把四句标为 "[官方 guides/16-shared-state.md 原文]"：
+"Plushie's MVU loop is single-model by design..." / "The wrong shape is a single MVU loop that tries to serve N renderers." / "The right shape is N MVU loops, one per user." / "Each SDK session owns its own `App`, its own model copy, its own subscriptions, its own view diffing."
+**当前官方 guide 16 全文无这四句**（2026-12-10 直读复核；`glibe/docs/RULINGS.md:5306-5310` 早有同结论）。方向碰巧对（多 renderer 要多 runtime），但**措辞不是官方原文，不再作为官方依据**。§4.1 旧判定已据此改写。
+
+### 6.4 项目实证对照（只记形状，不再各自重述官方）
+
+| 项目 | 形状 | 出处 |
+|---|---|---|
+| try_plushie | 3× `plushie.start` = 3 runtime + 3 renderer；2 条 `command.stream` 真并发；`window_switch` 是三 App 带来的补偿 | §2.3 / §4.1；`src/try_plushie.gleam:773-800` |
+| glibe | 1× `plushie.start`；publisher 进程持 `Instance`，经 `command.task` + `dispatch_event` 注入；多图是同一 App 里的稳定 ID widget | `glibe/docs/RULINGS.md:5413-5416,6530`；`src/glibe.gleam` 生产恰好 1 处 `plushie.start` |
+| speak_engl | 单 runtime actor；语音活全在 `command.task`，Actor 不阻塞 | §4.2；`platforms/desktop/src/desktop/plushie_coach_screen.gleam:47` |
+| bar_stream_chart | 纯函数库，零 plushie / 零进程 | §4.4 |
+
+### 6.5 可钉死的不变量（每条挂官方依据）
+
+1. **App = MVU/session 单元，不是数据单元** —— plushie App Lifecycle + Elm Architecture。
+2. **多窗口不增加 App 数** —— "All windows share the same model, `update`, and `view`"。
+3. **数据 fan-out 用 BEAM 进程/task，不用 App** —— BEAM Processes + plushie Async and Effects。
+4. **分布式计算用节点与远端 spawn/消息，不用多 renderer** —— Distributed Erlang。
+5. **Spawn 的 renderer 是本地 Port 子进程；跨机渲染用 Iostream/Stdio，不是把 Port 分布出去** —— BEAM Ports + plushie Configuration。
+6. **跨 App 共享走 shared actor + `dispatch_event`，不共享 model** —— plushie Shared State。
+7. **资源克制是 owner 政策，不是官方限制** —— `glibe/docs/BEAM-RUNTIME-AND-RESOURCE-POLICY.md`（owner 逐字 + `[推断]`）。
+
+### 6.6 SwiftUI `App` ≠ plushie `App`：同名异物（2026-12-10，`[官方]`）
+
+> 起因：业主问 "what exactly is an app in a plushie world?"。答案只落这里，不另建知识点文档。
+
+1. **SwiftUI `App` = 声明式入口类型**。Apple 逐字："A type that represents the structure and behavior of an app."；`@main` "provides the entry point into your app"，"The protocol provides a default implementation of `main()` that the system calls to launch your app"，"You can have exactly one entry point among all of your app's files."。`body: some Scene`；`Scene` = "a part of an app's user interface with a life cycle managed by the system"。
+2. **plushie `App(model, msg)` = callback 值，不是入口**。"`plushie/app.App(model, msg)` is an opaque record bundling all callbacks"（init / update / view / subscribe / settings / window_config / on_renderer_exit）。它自己不运行；`plushie.start(app, opts)` 才 "builds an OTP `rest_for_one` supervisor"（Bridge + Runtime + DevServer）并返回 `Instance(model)`。没有 "one entry point" 约束：shared-state 一页里多次 `plushie.start`，"Each connected renderer gets its own `plushie` runtime"，每个 runtime "a full Elm loop: its own subscriptions, event coalescing, error isolation"。
+3. **窗口状态语义相反** —— 最能证明两者不是同一概念。SwiftUI `WindowGroup`："Every window in the group maintains independent state. For example, the system allocates new storage for any `State` or `StateObject` variables ... for each window that it creates."；plushie："All windows share the same model, `update`, and `view`"。
+4. **名词对照**（勿直译）：
+
+   | 想表达的东西 | 正确对应 |
+   |---|---|
+   | SwiftUI `App` | plushie 可执行文件的 `main()` / `plushie.start` 调用 —— **不是** `App(model,msg)` |
+   | SwiftUI `Scene` / `WindowGroup` | plushie `view` 返回的 window 节点（但状态语义不同，见上） |
+   | plushie `App(model,msg)` | Elm `Program` / iced `Application` —— callback 配方；SwiftUI 无一等值 |
+
+5. **对 try_plushie 的推论** `[推断]`：三次 `plushie.start` = 同一个 BEAM OS 进程内三棵 supervisor 子树；既不是 SwiftUI 意义的三个 app，也不是三个 OS 进程。
+
+---
+
+## 7. 来源索引
 
 **官方（一手）**
 - `https://www.erlang.org/doc/apps/erts/erl_cmd.html` —— `+S` / `+SP` /
@@ -412,8 +496,15 @@ canvas in this project)" —— 它**产出**形状描述给 plushie 用，但�
 - `https://hexdocs.pm/plushie_gleam/async-and-effects.html` —— command.task /
   command.stream / effect / 同 tag 取消 / nonce 校验 / renderer 重启时
   async 存活而 effect 取消
-- `https://hexdocs.pm/plushie_gleam/shared-state.html` —— N MVU loops、
-  shared actor、stdio / iostream 传输、dispatch_event
+- `https://hexdocs.pm/plushie_gleam/shared-state.html` —— 多 renderer 各带一个
+  runtime、shared actor、stdio / iostream 传输、dispatch_event（§6.3：其中
+  "N MVU loops, one per user" 并非官方原文）
+- `https://developer.apple.com/documentation/swiftui/app` —— SwiftUI `App`：
+  entry point、`main()`、one entry point per app、body: some Scene
+- `https://developer.apple.com/documentation/swiftui/scene` —— Scene：
+  "life cycle managed by the system"
+- `https://developer.apple.com/documentation/swiftui/windowgroup` —— WindowGroup：
+  每窗口独立 `@State` / `@StateObject` 存储
 - `https://plushie-ui.com/` —— SDK 语言列表（无 Elm）、双渲染宿主、部署形态
 - `https://docs.rs/crate/plushie/0.7.0` —— direct vs wire 模式
 - `https://hexdocs.pm/gleam_otp/0.16.1/gleam/otp/task.html` —— task 历史 API

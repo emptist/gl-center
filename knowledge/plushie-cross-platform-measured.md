@@ -36,7 +36,7 @@ Canonical name: `/Users/jk/gits/gl-center/knowledge/plushie-cross-platform-measu
 | Canvas 2D | rect/circle/line/text/path/group/transform(translate·rotate·scale·clip)/image/svg/gradient/interactive | `[源码]` |
 | **单 bar 增量** | 协议 `Patch{ops}` + `tree.diff`（ID-keyed）+ 渲染侧分层 `content_hash` + iced `canvas::Cache` → **不用自造缓存**；实测单根插入 4 层 `insert=1/3/1/3`、`remove=0`、`replace_node=0` | `[源码]+[实证]` §4 |
 | 多图隔离 | 两张图各推一根，另一张子树 **0 patch**（12 vs 0）——`view` 一次调用 ≠ 整图重画 | `[实证]` §18 |
-| 多窗口真并发 | 按官方 `shared-state.md`「N MVU loops, one per session」起**多个 `plushie.start`** = 多个独立 runtime actor = 原生 OTP 并发；曾误判"Elm 不并行"，错在只起一个 App | `[官方文档]+[实证]` §30–31 |
+| 多窗口真并发 | 官方多窗口正解 = **一次 `plushie.start` + `view -> List(window)`**，所有窗口共享同一 model/update/view（composition-patterns 逐字）；多 runtime 对应**多 renderer / 多客户端**（当前版 shared-state："One app, many windows"）。try_plushie 三 App 是实测形状，非官方多窗口正解；详见 `beam-plushie-concurrency-measured.md` §6 | `[官方]+[实测]`；本行旧引文「N MVU loops, one per session」不在当前官方 guide 16，已撤 |
 | 窗口切换/菜单 | 官方 `command.focus_window(id)`；菜单 = **View 组合**（`overlay` + 条件渲染 + `a11y.Role.Menu/MenuBar/MenuItem` + `ContextMenu`），**没有单一 menu API ≠ 没能力** | `[官方源码]` §35–37 |
 | 交互事件 | 缩放/平移/拖拽/tooltip/命中/clip/滚轮 **canvas 协议内建**（`on_scroll`/`on_move` + Transform）；几何（可见区间、轴刻度、价格↔像素含对数）仍要 Gleam 侧算 | `[源码]` §4.4、§13.2 |
 | 测试 | `plushie/testing` 三后端：mock / **headless（真实软件渲染）** / session；双后端回归可靠 | `[实证]` |
